@@ -20,55 +20,69 @@ detection, log analysis, and incident response.
 
 ## Technologies Used
 
+- VMware Workstation
 - Ubuntu Server
-- VMWare Workstation
-- Windows 10
+- Ubuntu 24.04
+- Windows 10 Pro
 - Wazuh Manager
 - Wazuh Indexer
 - Wazuh Dashboard
+- Wazuh Agent
 - Filebeat
+- Microsoft Sysinternals Sysmon
+- Sysmon for Linux
+- Windows Event Logs
+- PowerShell
+- Bash
+- XML
 - SSH
-- Linux CLI
-- Github
+- GitHub
 
 
 ## Lab Architecture
 
-This SOC home lab is based on the MyDFIR Wazuh SOC Lab series and is hosted locally using VMware Workstation.
+The SOC lab is hosted locally using VMware Workstation and consists of three virtual machines:
 
-Ubuntu Server hosts the centralized Wazuh infrastructure. A Windows 10 virtual machine is planned as a monitored endpoint using the Wazuh Agent and Sysmon.
+- Ubuntu Server hosting the Wazuh SIEM infrastructure.
+- Windows 10 Pro endpoint running Wazuh Agent and Sysmon.
+- Ubuntu 24.04 endpoint running Wazuh Agent and Sysmon for Linux.
+
+Both monitored endpoints forward security telemetry to the centralized Wazuh manager for collection, analysis, indexing, and visualization.
 
 ```mermaid
 flowchart TD
-    subgraph Host["Windows Host PC"]
-        P[PowerShell - SSH]
-        B[Web Browser]
+    subgraph Host["Windows Host PC - VMware Workstation"]
+        SOC[Administrator / SOC Analyst]
 
-        subgraph VMware["VMware Workstation"]
-            subgraph Windows["Windows 10 VM - Planned"]
-                S[Sysmon]
-                A[Wazuh Agent]
-                S -->|Event Logs| A
-            end
-
-            subgraph Ubuntu["Ubuntu Server VM"]
-                M[Wazuh Manager]
-                F[Filebeat]
-                I[Wazuh Indexer]
-                D[Wazuh Dashboard]
-                M --> F
-                F --> I
-                D <-->|Queries| I
-                D <-->|API| M
-            end
-            A -->|Security Events| M
+        subgraph Windows["Windows 10 Pro VM"]
+            WS[Windows Sysmon]
+            WA[Wazuh Agent 001]
+            WS -->|Event Logs| WA
         end
 
-        P -->|SSH| Ubuntu
-        B -->|HTTPS| D
+        subgraph Linux["Ubuntu 24.04 Endpoint VM"]
+            LS[Linux Sysmon]
+            LA[Wazuh Agent 002]
+            LS -->|System Events| LA
+        end
+
+        subgraph Server["Ubuntu Wazuh Server VM"]
+            M[Wazuh Manager]
+            F[Filebeat]
+            I[Wazuh Indexer]
+            D[Wazuh Dashboard]
+
+            M --> F --> I
+            D <-->|Queries| I
+            D <-->|API| M
+        end
+
+        WA -->|TCP 1514| M
+        LA -->|TCP 1514| M
+        SOC -->|HTTPS 443| D
+        SOC -->|SSH 22| Server
     end
 ```
-
 
 ## Phase 1: Wazuh Infrastructure Deployment
 
@@ -128,12 +142,241 @@ Accessed the Wazuh dashboard to verify that the centralized security monitoring 
 
 ----
 
+## Phase 2: Endpoint Agent Deployment and Sysmon Integration
+
+### Objective
+
+Deploy Wazuh agents on Windows and Linux endpoints, integrate Sysmon for enhanced system visibility, and verify that endpoint telemetry is successfully collected and forwarded to the centralized Wazuh SIEM.
+
+### Endpoint Configuration
+
+| Component | Windows Endpoint | Linux Endpoint |
+|---|---|---|
+| Agent Name | JROSA-Windows | JROSA-Linux |
+| Agent ID | 001 | 002 |
+| Operating System | Windows 10 Pro | Ubuntu 24.04 |
+| Wazuh Agent | 4.14.10 | 4.14.10 |
+| Sysmon Version | 15.22 | 1.6.0 |
+| Hypervisor | VMware Workstation | VMware Workstation |
+
+### 1. Windows Wazuh Agent Deployment
+
+Downloaded and installed the Wazuh agent on the Windows 10 virtual machine using administrative PowerShell.
+
+Configured the agent to communicate with the centralized Wazuh manager and assigned it the name JROSA-Windows.
+
+Started the Wazuh service using the following command:
+
+```powershell
+NET START Wazuh
+```
+
+The service started successfully.
+
+![Windows Agent Installation](screenshots/09-download-install-agent-windows.png)
+
+### 2. Windows Agent Connectivity Verification
+
+Accessed the Wazuh dashboard to verify that the Windows endpoint was successfully registered and actively communicating with the Wazuh manager.
+
+The dashboard displayed the following endpoint information:
+
+- Agent ID and registration status
+- Operating system information
+- System inventory
+- Security events
+- Vulnerability detection findings
+- Security configuration assessment
+- MITRE ATT&CK mappings
+
+The Windows agent was confirmed to be active.
+
+![Windows Agent Running](screenshots/10-windows-agent-running.png)
+
+### 3. Linux Wazuh Agent Deployment
+
+Downloaded and installed the Wazuh agent package on a separate Ubuntu virtual machine.
+
+Configured the Wazuh manager address and assigned the endpoint the agent name JROSA-Linux.
+
+The installation successfully deployed Wazuh Agent version 4.14.10.
+
+![Linux Agent Installation](screenshots/11-dowlonad-install-agent-linux.png)
+
+### 4. Linux Agent Service Activation
+
+Configured the Linux Wazuh agent to start automatically at system boot and started the service.
+
+**Commands used:**
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable wazuh-agent
+sudo systemctl start wazuh-agent
+```
+
+![Linux Agent Service Activation](screenshots/12-start-linux-agent.png)
+
+### 5. Windows Sysmon Installation
+
+Installed Microsoft Sysinternals System Monitor (Sysmon) on the Windows endpoint to provide enhanced visibility into system activity.
+
+Sysmon provides detailed telemetry related to process execution, file creation, network connections, and other system activities depending on its configuration.
+
+Executed the installation using administrative PowerShell.
+
+**Command used:**
+
+```powershell
+.\Sysmon.exe -i .\sysmonconfig.xml
+```
+
+The configuration file was successfully validated, and the Sysmon service and driver were installed and started.
+
+![Windows Sysmon Installation](screenshots/14-start-sysmon-windows.png)
+
+### 6. Windows Sysmon Log Collection Configuration
+
+Modified the Wazuh agent configuration file (ossec.conf) to collect events from the Sysmon Operational event channel.
+
+**Configuration added:**
+
+```xml
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+```
+
+This configuration enables the Wazuh agent to collect Windows Sysmon events and forward them to the centralized Wazuh manager.
+
+![Windows Sysmon Configuration](screenshots/15-configure-sysmon-data-windows.png)
+
+### 7. Windows Sysmon Telemetry Verification
+
+Verified that Sysmon events generated by the Windows endpoint were successfully received and indexed by Wazuh.
+
+Reviewed an event within the Wazuh archives index containing:
+
+- Agent name: JROSA-Windows
+- Agent ID: 001
+- Process image
+- Process ID
+- Process GUID
+- Target filename
+- User context
+- Event timestamp
+- Sysmon Operational event channel
+
+The captured event showed PowerShell creating a temporary script policy test file under the SYSTEM account.
+
+This provided evidence that Windows endpoint telemetry was successfully collected and available for security analysis.
+
+![Windows Sysmon Telemetry](screenshots/16-sysmon-operational-windows.png)
+
+### 8. Linux Sysmon Repository Configuration
+
+Configured the Microsoft package repository on the Ubuntu endpoint to enable installation of Sysmon for Linux.
+
+**Commands used:**
+
+```bash
+wget -q https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+
+sudo dpkg -i packages-microsoft-prod.deb
+```
+
+![Microsoft Repository Configuration](screenshots/17-install-sysmon-ubuntu.png)
+
+### 9. Linux Sysmon Package Installation
+
+Updated the Ubuntu package repository and installed Sysmon for Linux.
+
+**Commands used:**
+
+```bash
+sudo apt-get update
+sudo apt-get install sysmonforlinux
+```
+
+The installation included Sysmon for Linux and the required Sysinternals eBPF dependency.
+
+![Linux Sysmon Installation](screenshots/18-install-sysmon-linux-end.png)
+
+### 10. Linux Sysmon Configuration Download
+
+Downloaded the collect-all.xml configuration file from Microsoft's MSTIC-Sysmon GitHub repository.
+
+**Command used:**
+
+```bash
+wget https://raw.githubusercontent.com/microsoft/MSTIC-Sysmon/refs/heads/main/linux/configs/collect-all.xml
+```
+
+The configuration was used to enable broad system telemetry collection within the lab environment.
+
+![Linux Sysmon Configuration Download](screenshots/19-download-sysmon-configuration-file.png)
+
+### 11. Linux Sysmon Activation
+
+Installed and configured Sysmon using the downloaded XML configuration file.
+
+**Command used:**
+
+```bash
+sudo sysmon -i collect-all.xml
+```
+
+Sysmon successfully validated the configuration and enabled its systemd service.
+
+![Linux Sysmon Activation](screenshots/20-sysmon-installed.png)
+
+### 12. Linux Sysmon Telemetry Verification
+
+Verified that Linux Sysmon events were successfully received and indexed by Wazuh.
+
+Reviewed a Linux Sysmon Event ID 11 (FileCreate) event generated by the monitored endpoint.
+
+**Observed event information:**
+
+| Field | Value |
+|---|---|
+| Agent Name | JROSA-Linux |
+| Agent ID | 002 |
+| Event Provider | Linux-Sysmon |
+| Event ID | 11 |
+| Event Type | FileCreate |
+| Process | wazuh-agentd |
+| User | wazuh |
+
+The event showed the Wazuh agent process creating a temporary state file.
+
+This confirmed that Linux endpoint telemetry was successfully collected and forwarded to the centralized Wazuh environment.
+
+![Linux Sysmon Telemetry](screenshots/21-agent-sysmon-running.png)
+
+### Phase 2 Results
+
+Successfully established centralized endpoint monitoring for both Windows and Linux virtual machines.
+
+**Completed objectives:**
+
+- Deployed Windows and Linux Wazuh agents.
+- Established endpoint communication with the Wazuh manager.
+- Installed Sysmon on both operating systems.
+- Configured Windows Sysmon event collection.
+- Verified Windows and Linux telemetry ingestion.
+- Reviewed raw endpoint events within the Wazuh archives index.
+
+---
+
+
 ## Project Progress
 
 - [x] Configure virtual machines
 - [x] Install Wazuh server
-- [ ] Deploy Windows agent
-- [ ] Deploy Linux agent
+- [x] Deploy Windows agent
+- [x] Deploy Linux agent
 - [ ] Configure log collection
 - [ ] Simulate failed login attempts
 - [ ] Configure file integrity monitoring
@@ -149,10 +392,42 @@ Accessed the Wazuh dashboard to verify that the centralized security monitoring 
 - Incident Investigation
 - Detection Rules
 
+
 ## Skills Demonstrated
 
-This section will be updated as each lab exercise
-is successfully completed.
+### Security Operations
+- SIEM deployment and configuration
+- Endpoint security monitoring
+- Security telemetry analysis
+- Centralized log collection and ingestion
+- Windows Event Log analysis
+
+### System Administration
+- Windows and Linux administration
+- VMware virtualization
+- Linux service and package management
+- Remote administration using SSH
+- Endpoint agent deployment
+
+### Networking
+- Network configuration analysis
+- TCP and UDP port enumeration
+- Service identification
+- Endpoint connectivity verification
+
+### Tools and Technologies
+- Wazuh SIEM
+- Microsoft Sysinternals Sysmon
+- Sysmon for Linux
+- PowerShell
+- Bash
+- XML configuration management
+
+### Documentation
+- Technical documentation
+- GitHub version control
+- Infrastructure architecture documentation
+- Security event documentation
 
 ## Disclaimer
 
