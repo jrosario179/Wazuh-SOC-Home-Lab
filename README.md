@@ -116,6 +116,7 @@ Reviewed installed Wazuh packages and their software versions.
 ### 7. Listening Network Ports
 
 Identified listening TCP and UDP ports and their associated services to understand the communication requirements of the Wazuh infrastructure.
+Command: sudo ss -tulpn
 
 ![Listening Network Ports](screenshots/07-listening-ports.png)
 
