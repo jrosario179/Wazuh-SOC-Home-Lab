@@ -161,6 +161,8 @@ is successfully completed.
 This home lab is based on the MyDFIR Wazuh SOC Lab series. I implemented the lab in my own virtual environment and documented my configuration, security testing, and investigation findings.
 
 - [MyDFIR - Build a SOC Lab with Wazuh: Deploy the Server (Part 1)](https://www.youtube.com/watch?v=fKWrY-Wbq2A)
+- [MyDFIR - Build a SOC Lab with Wazuh: Connect Agents + Sysmon (Part 2)](https://www.youtube.com/watch?v=QXzg8UU-4l0)
+
 - [Wazuh Official Documentation](https://documentation.wazuh.com/)
 
 
