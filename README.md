@@ -31,11 +31,44 @@ detection, log analysis, and incident response.
 - Linux CLI
 - Github
 
+
 ## Lab Architecture
 
-![Lab Architecture](Screenshots/lab-architecture.png)
+This SOC home lab is based on the MyDFIR Wazuh SOC Lab series and is hosted locally using VMware Workstation.
 
-----
+Ubuntu Server hosts the centralized Wazuh infrastructure. A Windows 10 virtual machine is planned as a monitored endpoint using the Wazuh Agent and Sysmon.
+
+```mermaid
+flowchart TD
+    subgraph Host["Windows Host PC"]
+        P[PowerShell - SSH]
+        B[Web Browser]
+
+        subgraph VMware["VMware Workstation"]
+            subgraph Windows["Windows 10 VM - Planned"]
+                S[Sysmon]
+                A[Wazuh Agent]
+                S -->|Event Logs| A
+            end
+
+            subgraph Ubuntu["Ubuntu Server VM"]
+                M[Wazuh Manager]
+                F[Filebeat]
+                I[Wazuh Indexer]
+                D[Wazuh Dashboard]
+                M --> F
+                F --> I
+                D <-->|Queries| I
+                D <-->|API| M
+            end
+            A -->|Security Events| M
+        end
+
+        P -->|SSH| Ubuntu
+        B -->|HTTPS| D
+    end
+```
+
 
 ## Phase 1: Wazuh Infrastructure Deployment
 
