@@ -20,8 +20,8 @@ detection, log analysis, and incident response.
 
 ## Technologies Used
 
--VMWare Workstation
 - Ubuntu Server
+- VMWare Workstation
 - Windows 10
 - Wazuh Manager
 - Wazuh Indexer
