@@ -828,6 +828,7 @@ This home lab is based on the MyDFIR Wazuh SOC Lab series. I implemented the lab
 - [MyDFIR - Build a SOC Lab with Wazuh: Deploy the Server (Part 1)](https://www.youtube.com/watch?v=fKWrY-Wbq2A)
 - [MyDFIR - Build a SOC Lab with Wazuh: Connect Agents + Sysmon (Part 2)](https://www.youtube.com/watch?v=QXzg8UU-4l0)
 - [MyDFIR - Build a SOC Lab with Wazuh: Generate + Read Telemetry (Part 3)](https://www.youtube.com/watch?v=e7453Rhj1_o)
+- [MyDFIR - Build a SOC Lab with Wazuh: Build Your SOC Dashboard (Part 4)](https://www.youtube.com/watch?v=wkfW_qu6kDw)
 
 - [Wazuh Official Documentation](https://documentation.wazuh.com/)
 
