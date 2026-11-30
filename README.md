@@ -837,6 +837,255 @@ assist analysts with:
 
 ---
 
+## Phase 6 — Cross-Platform File Integrity Monitoring (FIM) and Alert Investigation
+
+### Objective
+
+Configure and validate real-time File Integrity Monitoring
+(FIM) across Windows and Linux endpoints to detect potentially
+unauthorized modifications and deletions of sensitive files.
+
+### 6.1 — Windows File Integrity Monitoring Configuration
+
+I created a directory on the Windows endpoint to simulate
+a location containing sensitive company information.
+
+Monitored directory:
+
+`C:\CompanyData`
+
+A test file named `payroll.txt` was created to represent
+sensitive company payroll information.
+
+To enable real-time monitoring, I modified the Wazuh
+agent's `ossec.conf` configuration file and added the
+following entry within the `syscheck` section:
+
+```xml
+<directories realtime="yes">C:\CompanyData</directories>
+```
+
+![Windows FIM Configuration](screenshots/windows-modified-ossec-file.png)
+
+*Figure 1 — Configuring real-time file integrity monitoring on Windows.*
+
+The Wazuh agent was restarted to apply the configuration changes.
+
+### 6.2 — Windows File Modification and Deletion
+
+To validate the FIM configuration, I performed the
+following actions:
+
+- Modified the contents of `payroll.txt`.
+- Deleted `payroll.txt` from the monitored directory.
+- Investigated the resulting Wazuh security alerts.
+
+![Windows File Deletion](screenshots/windows-payroll-file-deleted.png)
+
+*Figure 2 — CompanyData directory following deletion of the payroll file.*
+
+I navigated to File Integrity Monitoring > Events
+in the Wazuh dashboard and applied the following filters:
+
+- `manager.name: wazuh`
+- `rule.groups: syscheck`
+- `agent.id: 001`
+
+Index pattern: `wazuh-alerts-*`
+
+![Windows FIM Alerts](screenshots/windows-fim-modified-deleted.png)
+
+*Figure 3 — Wazuh alerts confirming Windows file modification and deletion.*
+
+**Investigation findings:**
+
+| Field | Modification Alert | Deletion Alert |
+|---|---|---|
+| Agent | JROSA-Windows | JROSA-Windows |
+| Agent ID | 001 | 001 |
+| File | payroll.txt | payroll.txt |
+| Event | Modified | Deleted |
+| Rule ID | 550 | 553 |
+| Rule level | 7 | 7 |
+| Description | Integrity checksum changed | File deleted |
+| Timestamp | 18:25:17 | 18:26:25 |
+
+Wazuh successfully detected both changes to the monitored
+file, validating the Windows FIM configuration.
+
+### 6.3 — Linux File Integrity Monitoring Configuration
+
+I replicated the file integrity monitoring configuration
+on the Ubuntu endpoint to validate cross-platform
+security monitoring.
+
+Using elevated privileges, I created a directory and
+test file containing simulated payroll information.
+
+```bash
+sudo su -
+mkdir /opt/company-data
+echo "payroll data" > /opt/company-data/test.txt
+```
+
+I then modified the Wazuh agent configuration file:
+
+```bash
+nano /var/ossec/etc/ossec.conf
+```
+
+![Linux FIM Setup Commands](screenshots/ubuntu-commands-run.png)
+
+*Figure 4 — Creating the Linux test directory and configuring the Wazuh agent.*
+
+Within the `syscheck` section, I added the following
+configuration:
+
+```xml
+<directories realtime="yes">/opt/company-data</directories>
+```
+
+![Linux Real-Time FIM Configuration](screenshots/ubuntu-fim-realtime-enabled.png)
+
+*Figure 5 — Enabling real-time file integrity monitoring on Ubuntu.*
+
+I restarted the Wazuh agent to apply the configuration:
+
+```bash
+systemctl restart wazuh-agent.service
+```
+
+### 6.4 — Linux File Modification Investigation
+
+To generate a file integrity alert, I modified the
+contents of the monitored test file:
+
+```bash
+nano /opt/company-data/test.txt
+```
+
+I navigated to File Integrity Monitoring > Events
+and applied the following filters:
+
+- `manager.name: wazuh`
+- `rule.groups: syscheck`
+- `agent.id: 002`
+
+Index pattern: `wazuh-alerts-*`
+
+![Linux File Modification Alert](screenshots/ubuntu-fim-test-changed.png)
+
+*Figure 6 — Wazuh detecting an integrity checksum change on Ubuntu.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Agent | JROSA-Linux |
+| Agent ID | 002 |
+| File path | /opt/company-data/test.txt |
+| Event | Modified |
+| Rule ID | 550 |
+| Rule level | 7 |
+| Description | Integrity checksum changed |
+| Timestamp | 18:35:36 |
+
+The generated alert confirmed that Wazuh successfully
+detected a modification to the monitored Linux file.
+
+### 6.5 — Linux File Deletion Investigation
+
+To validate file deletion detection, I removed the
+monitored test file using the following command:
+
+```bash
+rm /opt/company-data/test.txt
+```
+
+![Linux File Deletion Command](screenshots/ubuntu-fim-deletion-command.png)
+
+*Figure 7 — Deleting the monitored file from the Ubuntu endpoint.*
+
+Wazuh subsequently generated a file deletion alert.
+
+![Linux File Deletion Alert](screenshots/ubuntu-fim-deletion.png)
+
+*Figure 8 — Wazuh detecting the deletion of the monitored Linux file.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Agent | JROSA-Linux |
+| Agent ID | 002 |
+| File path | /opt/company-data/test.txt |
+| Event | Deleted |
+| Rule ID | 553 |
+| Rule level | 7 |
+| Description | File deleted |
+| Timestamp | 18:37:40 |
+
+### 6.6 — Cross-Platform Alert Analysis
+
+The investigation confirmed that Wazuh successfully
+detected file modifications and deletions across both
+monitored operating systems.
+
+| Detection Capability | Windows | Linux |
+|---|---|---|
+| Real-time FIM configuration | Successful | Successful |
+| File modification detection | Successful | Successful |
+| File deletion detection | Successful | Successful |
+| Security alert generation | Successful | Successful |
+| Rule ID identification | Successful | Successful |
+| Alert severity identification | Successful | Successful |
+
+Four file integrity alerts were verified across
+the two endpoints.
+
+**Wazuh rules observed:**
+
+| Rule ID | Level | Description |
+|---|---|---|
+| 550 | 7 | Integrity checksum changed |
+| 553 | 7 | File deleted |
+
+### 6.7 — Security Implications
+
+File Integrity Monitoring provides visibility into
+potentially unauthorized changes to sensitive files
+and critical system resources.
+
+Unexpected file modifications or deletions may indicate:
+
+- Unauthorized data modification.
+- Insider threats.
+- Data tampering.
+- Accidental deletion of sensitive information.
+- Malicious destruction of business-critical files.
+- Potential compromise of system integrity.
+
+In a production SOC environment, I would investigate
+whether the changes were authorized, identify the
+responsible user or process using additional telemetry,
+review related endpoint activity, and assess the
+potential business impact before determining an
+appropriate response.
+
+### Completed Objectives
+
+- Configured real-time File Integrity Monitoring on Windows.
+- Configured real-time File Integrity Monitoring on Linux.
+- Modified Wazuh agent configuration files.
+- Simulated sensitive file modifications and deletions.
+- Verified cross-platform file integrity alert generation.
+- Investigated Wazuh rule IDs and severity levels.
+- Analyzed file integrity checksum changes.
+- Compared Windows and Linux detection capabilities.
+- Evaluated potential security implications.
+
+---
+
 ## Project Progress
 
 - [x] Configure Windows and Linux virtual machines
