@@ -509,6 +509,207 @@ These findings allowed me to reconstruct the user account activity and demonstra
 
 In a production environment, I would verify whether these activities were authorized, investigate associated authentication events, and review administrative group changes for evidence of unauthorized privilege escalation.
 
+## Phase 4 — Linux SSH Authentication and Session Monitoring
+
+### Objective
+
+Simulate successful and failed SSH authentication attempts,
+investigate Linux authentication logs, and correlate session
+activity using the Wazuh SIEM platform.
+
+### 4.1 — Successful SSH Authentication
+
+Using PowerShell on the Windows endpoint, I established an SSH
+connection to the Ubuntu endpoint using a valid local user account.
+
+![Successful SSH Login](screenshots/ubuntu-successful-ssh-login.png)
+
+*Figure 1 — Successful SSH authentication to the Ubuntu endpoint.*
+
+To investigate the corresponding authentication event,
+I searched the Wazuh archives using the following DQL query:
+
+`jrosa AND accepted`
+
+The search returned one matching event, confirming successful
+password-based SSH authentication.
+
+![Wazuh Successful SSH Authentication](screenshots/ubuntu-accepted-ssh-login.png)
+
+*Figure 2 — Investigation of a successful SSH authentication event in Wazuh.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Agent name | JROSA-Linux |
+| Agent ID | 002 |
+| Destination user | jrosa |
+| Source IP | 192.168.62.130 |
+| Destination IP | 192.168.62.129 |
+| Source port | 50338 |
+| Authentication method | Password |
+| Decoder | sshd |
+| Result | Authentication accepted |
+| Log timestamp (UTC) | Nov 30, 2026, 21:01:18 |
+
+**Security implications:**
+
+Monitoring successful SSH authentication helps security analysts
+identify remote access activity and establish normal user behavior.
+
+Unexpected successful authentication from unfamiliar source IP
+addresses or during unusual hours may indicate unauthorized access
+or compromised credentials.
+
+### 4.2 — Failed SSH Authentication
+
+To simulate unauthorized authentication activity, I attempted
+to establish an SSH connection using a nonexistent user account
+named `fakeuser`.
+
+The authentication attempts were rejected, resulting in
+permission-denied messages.
+
+![Failed SSH Authentication](screenshots/ubuntu-denied-ssh-login.png)
+
+*Figure 3 — Failed SSH authentication using an invalid username.*
+
+To investigate this activity, I searched Wazuh using the
+following DQL query:
+
+`fakeuser`
+
+The search returned 13 related log records within a
+15-minute search window.
+
+I expanded an event showing that an SSH connection involving
+the invalid account was closed before authentication completed.
+
+![Wazuh Failed SSH Authentication Investigation](screenshots/ubuntu-connection-closed-ssh-login.png)
+
+*Figure 4 — Investigation of an invalid SSH user connection in Wazuh.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Agent name | JROSA-Linux |
+| Agent ID | 002 |
+| Attempted username | fakeuser |
+| Source IP | 192.168.62.129 |
+| Source port | 57670 |
+| Decoder | sshd |
+| Log source | journald |
+| Related log records | 13 |
+| Result | Connection closed before authentication |
+
+**Security implications:**
+
+Repeated authentication failures involving invalid usernames
+may indicate credential guessing, account enumeration,
+or attempted brute-force activity.
+
+This controlled simulation represents behavior associated
+with MITRE ATT&CK T1110 — Brute Force.
+
+In a production environment, I would investigate the
+frequency of authentication failures, source IP addresses,
+targeted usernames, and any subsequent successful logins.
+
+### 4.3 — SSH Session Monitoring
+
+To investigate the SSH session lifecycle, I established
+another successful SSH connection to the Ubuntu endpoint
+and terminated the session using the `exit` command.
+
+![SSH Session Login and Logout](screenshots/ubuntu-login-exit-log.png)
+
+*Figure 5 — Establishing and terminating an SSH session.*
+
+I searched Wazuh using the following DQL query:
+
+`jrosa AND session`
+
+The search returned eight related log records within a
+30-minute search window.
+
+#### SSH Session Opened
+
+![SSH Session Opened](screenshots/ubuntu-login-session-open.png)
+
+*Figure 6 — PAM login session opened event collected by Wazuh.*
+
+#### SSH Session Closed
+
+![SSH Session Closed](screenshots/ubuntu-login-session-closed.png)
+
+*Figure 7 — PAM login session closed event collected by Wazuh.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Agent name | JROSA-Linux |
+| User account | jrosa |
+| Hostname | ubuntu |
+| Decoder | pam |
+| Program | sshd |
+| Process ID (PID) | 3186 |
+| Log source | journald |
+| Session opened (UTC) | 21:19:35 |
+| Session closed (UTC) | 21:19:41 |
+| Approximate session duration | 6 seconds |
+
+By comparing the session-opened and session-closed events,
+I identified the same username, endpoint, SSH process ID,
+and corresponding timestamps.
+
+This allowed me to reconstruct the SSH session lifecycle
+and determine its approximate duration.
+
+### 4.4 — Security Analysis and Event Correlation
+
+The investigation demonstrated the ability to distinguish
+successful authentication, failed authentication, and
+SSH session activity using Linux security telemetry.
+
+| Activity | Observation |
+|---|---|
+| Successful SSH login | Valid credentials accepted |
+| Failed SSH login | Invalid username and denied authentication |
+| Invalid user connection | Connection closed before authentication |
+| Session opened | PAM login session established |
+| Session closed | PAM login session terminated |
+
+In a production environment, these events could be correlated
+to investigate:
+
+- Unauthorized remote access attempts.
+- Repeated authentication failures.
+- Potential brute-force attacks.
+- Suspicious successful authentication.
+- Abnormal SSH session activity.
+- Potentially compromised user accounts.
+
+All authentication activity was intentionally generated
+within an isolated lab environment for security monitoring
+and investigation purposes.
+
+### Completed Objectives
+
+- Established successful SSH connections.
+- Simulated failed SSH authentication attempts.
+- Investigated Linux authentication logs in Wazuh.
+- Analyzed SSH and PAM security events.
+- Identified source and destination IP addresses.
+- Investigated invalid user authentication activity.
+- Correlated SSH session opening and closing events.
+- Calculated approximate SSH session duration.
+- Evaluated potential security implications.
+
+---
+
 ### Completed Objectives
 
 - Simulated security-sensitive Windows account activity.
@@ -596,6 +797,7 @@ This home lab is based on the MyDFIR Wazuh SOC Lab series. I implemented the lab
 
 - [MyDFIR - Build a SOC Lab with Wazuh: Deploy the Server (Part 1)](https://www.youtube.com/watch?v=fKWrY-Wbq2A)
 - [MyDFIR - Build a SOC Lab with Wazuh: Connect Agents + Sysmon (Part 2)](https://www.youtube.com/watch?v=QXzg8UU-4l0)
+- [MyDFIR - Build a SOC Lab with Wazuh: Generate + Read Telemetry (Part 3)](https://www.youtube.com/watch?v=e7453Rhj1_o)
 
 - [Wazuh Official Documentation](https://documentation.wazuh.com/)
 
