@@ -509,6 +509,19 @@ These findings allowed me to reconstruct the user account activity and demonstra
 
 In a production environment, I would verify whether these activities were authorized, investigate associated authentication events, and review administrative group changes for evidence of unauthorized privilege escalation.
 
+### Completed Objectives
+
+- Simulated security-sensitive Windows account activity.
+- Verified Windows security event collection in Wazuh.
+- Filtered security events using Windows Event IDs.
+- Investigated user account creation and deletion.
+- Investigated administrative group modifications.
+- Identified initiating and target accounts.
+- Correlated related security events using SIDs and Logon IDs.
+- Evaluated potential security implications.
+
+---
+
 ## Phase 4 — Linux SSH Authentication and Session Monitoring
 
 ### Objective
@@ -710,15 +723,117 @@ and investigation purposes.
 
 ---
 
+## Phase 5 — Custom SOC Dashboard Creation and Security Monitoring
+
+### Objective
+
+Create a centralized security monitoring dashboard in Wazuh
+to visualize authentication failures, Windows account
+modifications, and suspicious SSH activity across monitored
+Windows and Linux endpoints.
+
+### 5.1 — SOC Dashboard Creation
+
+I created a custom Wazuh dashboard named
+`JROSA - Basic SOC Activity Overview` to consolidate
+security telemetry into a centralized monitoring interface.
+
+The dashboard contains three security visualizations:
+
+- Failed Windows logon metric
+- Windows account changes over time
+- Linux failed SSH authentication activity
+
+![Wazuh SOC Dashboard](screenshots/wazuh-soc-dashboard.png)
+
+*Figure 1 — Custom SOC dashboard displaying Windows and Linux
+security activity over a 24-hour monitoring period.*
+
+### 5.2 — Dashboard Visualizations
+
+#### Failed Windows Logons
+
+Created a metric visualization to display the total number
+of failed Windows logon events within the selected time range.
+
+The dashboard displayed three matching events during the
+24-hour monitoring period.
+
+This visualization helps identify unusual authentication
+activity and potential credential-based threats.
+
+#### Windows Account Changes Over Time
+
+Created a time-series visualization to monitor Windows
+account and security group modifications.
+
+The visualization displayed the following Windows Security
+Event IDs:
+
+| Event ID | Description |
+|---|---|
+| 4738 | User account changed |
+| 4724 | Attempt to reset an account password |
+| 4722 | User account enabled |
+| 4732 | Member added to a security-enabled local group |
+| 4733 | Member removed from a security-enabled local group |
+
+This visualization helps security analysts identify
+potentially unauthorized account modifications,
+administrative privilege changes, and suspicious
+identity-related activity.
+
+#### Linux Failed SSH Authentication Activity
+
+Created a data table to display failed SSH authentication
+activity collected from the Ubuntu endpoint.
+
+The table includes:
+
+- Agent name
+- Event timestamp
+- Source username
+- Destination username
+- Source IP address
+- Event count
+
+The dashboard displayed five matching records involving
+the invalid username `fakeuser` and the following
+source IP addresses:
+
+- 192.168.62.130
+- 192.168.62.129
+
+This visualization provides visibility into unauthorized
+authentication attempts and potential credential
+guessing activity.
+
+### 5.3 — Security Analysis
+
+The centralized dashboard provides visibility into security
+activity across multiple operating systems without requiring
+individual searches for every event.
+
+In a production SOC environment, similar dashboards could
+assist analysts with:
+
+- Monitoring authentication failures.
+- Identifying suspicious account modifications.
+- Investigating unauthorized administrative changes.
+- Identifying potentially suspicious source IP addresses.
+- Recognizing unusual authentication patterns.
+- Prioritizing security investigations.
+
 ### Completed Objectives
 
-- Simulated security-sensitive Windows account activity.
-- Verified Windows security event collection in Wazuh.
-- Filtered security events using Windows Event IDs.
-- Investigated user account creation and deletion.
-- Identified initiating and target accounts.
-- Correlated related security events using SIDs and Logon IDs.
-- Evaluated potential security implications.
+- Created a custom security monitoring dashboard in Wazuh.
+- Configured metric visualizations.
+- Configured time-series visualizations.
+- Configured security event data tables.
+- Visualized Windows authentication failures.
+- Monitored Windows account and group modifications.
+- Visualized Linux failed SSH authentication activity.
+- Consolidated Windows and Linux security telemetry.
 
 ---
 
