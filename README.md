@@ -370,20 +370,41 @@ Successfully established centralized endpoint monitoring for both Windows and Li
 
 ---
 
-## Phase 3: Simulating Suspicious User Account Activity
+## Phase 3 — User Account Monitoring and Privilege Escalation Detection
 
-### Windows User Account Creation — Event ID 4720
+### Objective
 
-To investigate user account creation, I filtered Windows security
-events in the Wazuh dashboard using the following fields:
+Simulate security-sensitive Windows user account activity and investigate the resulting security events using Wazuh.
+
+### 3.1 — Simulating Suspicious User Account Activity
+
+Using an elevated Windows Command Prompt, I performed the following actions to generate security telemetry:
+
+- Enabled the built-in Guest account.
+- Reset the Guest account password.
+- Created a local user account named `student1`.
+- Added `student1` to the local Administrators group.
+- Verified administrative group membership.
+- Deleted the `student1` account.
+
+These activities simulate behaviors associated with unauthorized account creation, privilege escalation, and persistence.
+
+![Windows User Account Activity Simulation](screenshots/windows-account-creation-test.png)
+
+*Figure 1 — Simulation of Windows user account creation, administrative privilege assignment, and account deletion. Passwords have been redacted for security purposes.*
+
+### 3.2 — Windows User Account Creation (Event ID 4720)
+
+To investigate user account creation, I applied the following filters in the Wazuh dashboard:
 
 - `agent.name: JROSA-Windows`
 - `data.win.system.eventID: 4720`
 
-The search returned one matching event, confirming that Wazuh
-successfully collected the Windows account creation event.
+The search returned one matching event, confirming that Wazuh successfully collected the Windows account creation event.
 
-![Windows Account Creation Event](screenshots/windows-agent-creation-eventid.webp)
+![Windows Account Creation Event](screenshots/windows-agent-creation-eventid.png)
+
+*Figure 2 — Investigation of Windows Security Event ID 4720 in Wazuh.*
 
 **Investigation findings:**
 
@@ -399,24 +420,22 @@ successfully collected the Windows account creation event.
 
 **Security implications:**
 
-Unauthorized account creation may indicate an attacker attempting
-to establish persistence or maintain access to a compromised system.
+Unauthorized account creation may indicate an attacker attempting to establish persistence or maintain access to a compromised endpoint.
 
-This activity is associated with MITRE ATT&CK T1136.001
-(Create Account: Local Account).
+This behavior is associated with MITRE ATT&CK T1136.001 — Create Account: Local Account.
 
-### Windows User Account Deletion — Event ID 4726
+### 3.3 — Windows User Account Deletion (Event ID 4726)
 
-To investigate account deletion, I applied the following filters
-within the Wazuh dashboard:
+To investigate account deletion, I applied the following filters in the Wazuh dashboard:
 
 - `agent.name: JROSA-Windows`
 - `data.win.system.eventID: 4726`
 
-The search returned one matching event, confirming the deletion
-of the previously created local user account.
+The search returned one matching event, confirming the deletion of the previously created local user account.
 
-![Windows Account Deletion Event](screenshots/windows-agent-deletion-eventid.webp)
+![Windows Account Deletion Event](screenshots/windows-agent-deletion-eventid.png)
+
+*Figure 3 — Investigation of Windows Security Event ID 4726 in Wazuh.*
 
 **Investigation findings:**
 
@@ -432,11 +451,9 @@ of the previously created local user account.
 
 **Security implications:**
 
-Unexpected account deletion may indicate unauthorized
-administrative activity, disruption of legitimate user access,
-or an attacker removing an account used during an intrusion.
+Unexpected account deletion may indicate unauthorized administrative activity, disruption of legitimate user access, or an attacker removing an account previously used during an intrusion.
 
-### Event Correlation and Analysis
+### 3.4 — Event Correlation and Analysis
 
 By comparing both Windows security events, I identified:
 
@@ -447,27 +464,42 @@ By comparing both Windows security events, I identified:
 - The same monitored Windows endpoint.
 - Account creation followed by account deletion.
 
-These findings demonstrate the ability to correlate Windows
-security events and reconstruct user account activity using
-Wazuh as a SIEM platform.
+These findings allowed me to reconstruct the user account activity and demonstrate security event correlation using Wazuh.
 
-In a production environment, I would investigate whether the
-account modifications were authorized, review associated
-authentication events, and examine administrative group changes
-for evidence of unauthorized privilege escalation.
+In a production environment, I would verify whether these activities were authorized, investigate associated authentication events, and review administrative group changes for evidence of unauthorized privilege escalation.
+
+### Completed Objectives
+
+- Simulated security-sensitive Windows account activity.
+- Verified Windows security event collection in Wazuh.
+- Filtered security events using Windows Event IDs.
+- Investigated user account creation and deletion.
+- Identified initiating and target accounts.
+- Correlated related security events using SIDs and Logon IDs.
+- Evaluated potential security implications.
+
+---
 
 ## Project Progress
 
-- [x] Configure virtual machines
-- [x] Install Wazuh server
+- [x] Configure Windows and Linux virtual machines
+- [x] Install and configure Wazuh server
 - [x] Deploy Windows agent
 - [x] Deploy Linux agent
-- [ ] Configure log collection
-- [ ] Simulate failed login attempts
-- [ ] Configure file integrity monitoring
-- [ ] Investigate security alerts
-- [ ] Write incident reports
-- [ ] Create custom detection rules
+- [x] Install Sysmon on Windows and Linux
+- [x] Configure security log collection
+- [x] Verify endpoint telemetry ingestion
+- [x] Simulate Windows user account activity
+- [x] Investigate user account creation (Event ID 4720)
+- [x] Investigate user account deletion (Event ID 4726)
+- [x] Perform security event filtering and correlation
+- [ ] Investigate administrative group modifications (Event ID 4732)
+- [ ] Simulate and investigate failed login attempts
+- [ ] Configure and test file integrity monitoring (FIM)
+- [ ] Investigate and triage security alerts
+- [ ] Map detected activity to MITRE ATT&CK techniques
+- [ ] Create and test custom detection rules
+- [ ] Write security incident reports
 
 ## Documentation
 
