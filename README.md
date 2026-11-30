@@ -424,6 +424,47 @@ Unauthorized account creation may indicate an attacker attempting to establish p
 
 This behavior is associated with MITRE ATT&CK T1136.001 — Create Account: Local Account.
 
+### 3.3 — Administrative Group Modification (Event ID 4732)
+
+To investigate administrative privilege assignment, I searched
+the Wazuh dashboard using the following filters:
+
+- `agent.name: JROSA-Windows`
+- `data.win.system.eventID: 4732`
+
+The search returned two matching events. I investigated the
+event associated with the local Administrators group.
+
+![Administrative Group Modification](screenshots/windows-account-admin-security-alert.png)
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Event ID | 4732 |
+| Action | Member added to a security-enabled local group |
+| Initiating account | Virtual |
+| Target account | student1 (identified through SID correlation) |
+| Target group | Administrators |
+| Group domain | Builtin |
+| Event Record ID | 9838 |
+| Logon ID | 0x133B67 |
+| Endpoint | DESKTOP-KQ8D7MG |
+
+Although the member account name was not displayed in the event,
+I correlated its Security Identifier (SID) with Event IDs 4720
+and 4726 to identify the affected account as student1.
+
+**Security implications:**
+
+Unauthorized additions to the local Administrators group
+may indicate privilege escalation, unauthorized access,
+or an attempt to establish persistence.
+
+In a production environment, I would verify the authorization
+of the group modification, investigate the initiating account,
+and review subsequent privileged activity.
+
 ### 3.3 — Windows User Account Deletion (Event ID 4726)
 
 To investigate account deletion, I applied the following filters in the Wazuh dashboard:
