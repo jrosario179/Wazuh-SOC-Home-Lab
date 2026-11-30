@@ -734,9 +734,13 @@ and investigation purposes.
 - [x] Simulate Windows user account activity
 - [x] Investigate user account creation (Event ID 4720)
 - [x] Investigate user account deletion (Event ID 4726)
+- [x] Investigate administrative group modifications (Event ID 4732)
 - [x] Perform security event filtering and correlation
-- [ ] Investigate administrative group modifications (Event ID 4732)
-- [ ] Simulate and investigate failed login attempts
+- [x] Simulate and investigate failed login attempts
+- [x] Investigate successful SSH authentication
+- [x] Analyze Linux authentication logs
+- [x] Correlate SSH session opening and closing events
+- [ ] Investigate Linux account discovery and data staging
 - [ ] Configure and test file integrity monitoring (FIM)
 - [ ] Investigate and triage security alerts
 - [ ] Map detected activity to MITRE ATT&CK techniques
