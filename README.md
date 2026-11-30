@@ -755,7 +755,6 @@ and investigation purposes.
 - Incident Investigation
 - Detection Rules
 
-
 ## Skills Demonstrated
 
 ### Security Operations
@@ -763,7 +762,23 @@ and investigation purposes.
 - Endpoint security monitoring
 - Security telemetry analysis
 - Centralized log collection and ingestion
-- Windows Event Log analysis
+- Windows Security Event Log analysis
+- Linux authentication log analysis
+- Security event filtering and investigation
+- Security event correlation
+- Failed authentication investigation
+- SSH session lifecycle analysis
+- MITRE ATT&CK technique mapping
+- Security event analysis and interpretation
+
+### Identity and Access Security
+- User account activity monitoring
+- Account creation and deletion investigation
+- Administrative group membership analysis
+- Administrative privilege assignment investigation
+- Security Identifier (SID) correlation
+- Successful and failed authentication monitoring
+- PAM (Pluggable Authentication Modules) event analysis
 
 ### System Administration
 - Windows and Linux administration
@@ -771,29 +786,40 @@ and investigation purposes.
 - Linux service and package management
 - Remote administration using SSH
 - Endpoint agent deployment
+- Windows command-line administration
+- Linux journald log analysis
 
 ### Networking
 - Network configuration analysis
 - TCP and UDP port enumeration
 - Service identification
 - Endpoint connectivity verification
+- Source and destination IP address analysis
+- Source port identification
+- Remote connection monitoring
 
 ### Tools and Technologies
 - Wazuh SIEM
+- Wazuh Dashboard Query Language (DQL)
 - Microsoft Sysinternals Sysmon
 - Sysmon for Linux
 - PowerShell
+- Windows Command Prompt (CMD)
 - Bash
 - XML configuration management
+- OpenSSH
+- systemd-journald
 
 ### Documentation
 - Technical documentation
 - GitHub version control
 - Infrastructure architecture documentation
 - Security event documentation
+- Security investigation findings
+- Evidence-based event correlation
+- Security risk and impact analysis
 
 ## Disclaimer
-
 
 ## Project References
 
