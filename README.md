@@ -370,6 +370,91 @@ Successfully established centralized endpoint monitoring for both Windows and Li
 
 ---
 
+## Phase 3: Simulating Suspicious User Account Activity
+
+### Windows User Account Creation — Event ID 4720
+
+To investigate user account creation, I filtered Windows security
+events in the Wazuh dashboard using the following fields:
+
+- `agent.name: JROSA-Windows`
+- `data.win.system.eventID: 4720`
+
+The search returned one matching event, confirming that Wazuh
+successfully collected the Windows account creation event.
+
+![Windows Account Creation Event](screenshots/windows-agent-creation-eventid.webp)
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Event ID | 4720 |
+| Action | User account created |
+| Initiating account | Virtual |
+| Target account | student1 |
+| Event Record ID | 9833 |
+| Logon ID | 0x133B67 |
+| Endpoint | DESKTOP-KQ8D7MG |
+
+**Security implications:**
+
+Unauthorized account creation may indicate an attacker attempting
+to establish persistence or maintain access to a compromised system.
+
+This activity is associated with MITRE ATT&CK T1136.001
+(Create Account: Local Account).
+
+### Windows User Account Deletion — Event ID 4726
+
+To investigate account deletion, I applied the following filters
+within the Wazuh dashboard:
+
+- `agent.name: JROSA-Windows`
+- `data.win.system.eventID: 4726`
+
+The search returned one matching event, confirming the deletion
+of the previously created local user account.
+
+![Windows Account Deletion Event](screenshots/windows-agent-deletion-eventid.webp)
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Event ID | 4726 |
+| Action | User account deleted |
+| Initiating account | Virtual |
+| Target account | student1 |
+| Event Record ID | 9844 |
+| Logon ID | 0x133B67 |
+| Endpoint | DESKTOP-KQ8D7MG |
+
+**Security implications:**
+
+Unexpected account deletion may indicate unauthorized
+administrative activity, disruption of legitimate user access,
+or an attacker removing an account used during an intrusion.
+
+### Event Correlation and Analysis
+
+By comparing both Windows security events, I identified:
+
+- The same initiating account (Virtual).
+- The same target account (student1).
+- Matching target account Security Identifiers (SIDs).
+- Matching Logon IDs across both events.
+- The same monitored Windows endpoint.
+- Account creation followed by account deletion.
+
+These findings demonstrate the ability to correlate Windows
+security events and reconstruct user account activity using
+Wazuh as a SIEM platform.
+
+In a production environment, I would investigate whether the
+account modifications were authorized, review associated
+authentication events, and examine administrative group changes
+for evidence of unauthorized privilege escalation.
 
 ## Project Progress
 
