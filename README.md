@@ -1,29 +1,51 @@
 # Wazuh-SOC-Home-Lab
-Hands-on SOC lab demonstrating SIEM monitoring, threat detection, log analysis and incident response using Wazuh.
+
+Hands-on, cross-platform SOC home lab demonstrating SIEM
+deployment, security monitoring, threat detection, log
+analysis, event correlation, and security alert investigation
+using Wazuh.
 
 ## Project Overview
 
-The objective of this project is to build a Security 
-Operations Center (SOC) home lab using Wazuh to gain 
-hands-on experience in security monitoring, threat 
-detection, log analysis, and incident response.
+This project demonstrates the deployment and operation of a
+Security Operations Center (SOC) home lab using Wazuh to monitor
+Windows and Linux endpoints in a controlled virtual environment.
+
+The lab focuses on collecting and analyzing security telemetry,
+simulating suspicious activity, investigating security events,
+correlating related activity, and validating security detection
+capabilities.
+
+Key implementations include Windows account activity monitoring,
+administrative privilege investigation, Linux SSH authentication
+analysis, custom SOC dashboards, and cross-platform real-time
+File Integrity Monitoring (FIM).
 
 ## Project Objectives
 
-- Deploy and configure a Wazuh SIEM environment.
+- Deploy and configure a centralized Wazuh SIEM environment.
 - Monitor Windows and Linux endpoints.
-- Collect and analyze security logs.
+- Collect, index, and analyze security telemetry.
 - Simulate suspicious activity in a controlled environment.
-- Investigate security alerts.
-- Document incident response procedures.
-- Map applicable detections to MITRE ATT&CK.
+- Investigate Windows account and administrative group changes.
+- Investigate successful and failed SSH authentication.
+- Correlate security events across monitored endpoints.
+- Create custom SOC security monitoring dashboards.
+- Configure and validate real-time File Integrity Monitoring (FIM).
+- Investigate security alerts, rule IDs, and severity levels.
+- Map applicable security activity to MITRE ATT&CK techniques.
+- Develop and test custom detection rules.
+- Document security incidents and response procedures.
 
 ## Technologies Used
 
+### Virtualization and Operating Systems
 - VMware Workstation
 - Ubuntu Server
 - Ubuntu 24.04
 - Windows 10 Pro
+
+### SIEM and Security Monitoring
 - Wazuh Manager
 - Wazuh Indexer
 - Wazuh Dashboard
@@ -31,58 +53,25 @@ detection, log analysis, and incident response.
 - Filebeat
 - Microsoft Sysinternals Sysmon
 - Sysmon for Linux
-- Windows Event Logs
+- Wazuh File Integrity Monitoring (FIM)
+
+### Security Telemetry and Analysis
+- Windows Security Event Logs
+- Linux journald
+- SSH authentication logs
+- Pluggable Authentication Modules (PAM)
+- Dashboard Query Language (DQL)
+- MITRE ATT&CK Framework
+
+### Administration and Configuration
 - PowerShell
+- Windows Command Prompt (CMD)
 - Bash
 - XML
-- SSH
+- OpenSSH
+
+### Documentation and Version Control
 - GitHub
-
-
-## Lab Architecture
-
-The SOC lab is hosted locally using VMware Workstation and consists of three virtual machines:
-
-- Ubuntu Server hosting the Wazuh SIEM infrastructure.
-- Windows 10 Pro endpoint running Wazuh Agent and Sysmon.
-- Ubuntu 24.04 endpoint running Wazuh Agent and Sysmon for Linux.
-
-Both monitored endpoints forward security telemetry to the centralized Wazuh manager for collection, analysis, indexing, and visualization.
-
-```mermaid
-flowchart TD
-    subgraph Host["Windows Host PC - VMware Workstation"]
-        SOC[Administrator / SOC Analyst]
-
-        subgraph Windows["Windows 10 Pro VM"]
-            WS[Windows Sysmon]
-            WA[Wazuh Agent 001]
-            WS -->|Event Logs| WA
-        end
-
-        subgraph Linux["Ubuntu 24.04 Endpoint VM"]
-            LS[Linux Sysmon]
-            LA[Wazuh Agent 002]
-            LS -->|System Events| LA
-        end
-
-        subgraph Server["Ubuntu Wazuh Server VM"]
-            M[Wazuh Manager]
-            F[Filebeat]
-            I[Wazuh Indexer]
-            D[Wazuh Dashboard]
-
-            M --> F --> I
-            D <-->|Queries| I
-            D <-->|API| M
-        end
-
-        WA -->|TCP 1514| M
-        LA -->|TCP 1514| M
-        SOC -->|HTTPS 443| D
-        SOC -->|SSH 22| Server
-    end
-```
 
 ## Phase 1: Wazuh Infrastructure Deployment
 
