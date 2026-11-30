@@ -465,7 +465,7 @@ In a production environment, I would verify the authorization
 of the group modification, investigate the initiating account,
 and review subsequent privileged activity.
 
-### 3.3 — Windows User Account Deletion (Event ID 4726)
+### 3.4 — Windows User Account Deletion (Event ID 4726)
 
 To investigate account deletion, I applied the following filters in the Wazuh dashboard:
 
@@ -494,7 +494,7 @@ The search returned one matching event, confirming the deletion of the previousl
 
 Unexpected account deletion may indicate unauthorized administrative activity, disruption of legitimate user access, or an attacker removing an account previously used during an intrusion.
 
-### 3.4 — Event Correlation and Analysis
+### 3.5 — Event Correlation and Analysis
 
 By comparing both Windows security events, I identified:
 
