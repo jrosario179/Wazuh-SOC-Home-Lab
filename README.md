@@ -1083,35 +1083,37 @@ appropriate response.
 
 ### Objective
 
-Develop, configure, and validate custom Wazuh detection
-rules to identify potentially unauthorized security-sensitive
-activity on monitored endpoints.
+Develop and validate a custom Wazuh detection rule to identify
+potentially unauthorized enablement of the built-in Windows
+Guest account.
 
 ### 7.1 — Windows Guest Account Enablement Detection
 
-To improve visibility into potentially unauthorized account
-activity, I developed a custom Wazuh detection rule to
-identify when the built-in Windows Guest account is enabled.
+Windows Security Event ID 4722 is generated when a user account
+is enabled.
 
-Windows Security Event ID 4722 is generated when a
-user account is enabled.
-
-Although Wazuh already detects general account enablement,
-the custom rule provides a dedicated, higher-severity
-alert specifically targeting the built-in Guest account.
+Although Wazuh already monitors general account enablement,
+I developed a dedicated detection rule to identify activity
+involving the built-in Guest account and generate a
+higher-severity alert.
 
 ### 7.2 — Custom Rule Configuration
 
-I modified the Wazuh manager's `local_rules.xml`
-configuration file to create custom rule 100002.
+I configured custom rule 100002 in the Wazuh manager's
+`local_rules.xml` configuration file.
 
-The rule uses SID-based matching to identify the built-in
-Guest account by its relative identifier (RID) of 501.
+Configuration file location:
 
-This detection method allows the rule to identify the
-Guest account even if its username has been changed.
+`/var/ossec/etc/rules/local_rules.xml`
 
-**Custom rule configuration:**
+The rule matches Windows Event ID 4722 and a target Security
+Identifier (SID) ending in `-501`, which represents the relative
+identifier (RID) of the built-in Guest account.
+
+SID-based detection is designed to identify the Guest account
+even if its username has been changed.
+
+**Corrected custom rule configuration:**
 
 ```xml
 <group name="windows,windows_security,account_changed,adduser,">
@@ -1135,11 +1137,6 @@ Guest account even if its username has been changed.
 </group>
 ```
 
-![Custom Wazuh Detection Rule](screenshots/windows-wazuh-custom-rule-monitor-guest-account.png)
-
-*Figure 1 — Custom Wazuh XML rule for detecting
-Windows Guest account enablement.*
-
 **Detection configuration:**
 
 | Field | Value |
@@ -1147,25 +1144,26 @@ Windows Guest account enablement.*
 | Custom rule ID | 100002 |
 | Parent rule ID | 60109 |
 | Windows Event ID | 4722 |
-| Rule level | 10 |
+| Configured rule level | 10 |
+| Log source | Windows Security Event Logs |
 | Target account | Built-in Guest |
 | Detection field | win.eventdata.targetSid |
-| Matching pattern | -501$ |
+| Matching pattern | `-501$` |
 | Regex engine | PCRE2 |
-| MITRE ATT&CK | T1098 - Account Manipulation |
+| MITRE ATT&CK | T1098 — Account Manipulation |
 
-### 7.3 — Account Enablement Simulation and Initial Alert Analysis
+### 7.3 — Account Enablement Simulation
 
-To validate the detection, I enabled the built-in Guest
-account on the monitored Windows endpoint.
+To validate the custom detection rule, I enabled the
+built-in Guest account on the monitored Windows endpoint
+to simulate a potentially unauthorized account change.
 
 Wazuh successfully collected the resulting Windows
 Security events.
 
-![Initial Windows Account Alerts](screenshots/windows-wazuh-alerts-guest-enabled-disabled.png)
-
-*Figure 2 — Default Wazuh alerts generated following
-Windows account enablement.*
+However, during initial testing, the default Wazuh
+rules detected the activity while the custom rule
+failed to trigger.
 
 **Initial investigation findings:**
 
@@ -1174,19 +1172,21 @@ Windows account enablement.*
 | 4722 | 60109 | User account enabled or created |
 | 4738 | 60110 | User account changed |
 
-The initial results confirmed that Windows security
-telemetry was successfully collected and processed.
-
-However, the custom rule did not trigger during
-the initial test.
+These results confirmed that Windows security telemetry
+was successfully collected and processed by Wazuh.
 
 ### 7.4 — Detection Troubleshooting
 
-I reviewed the custom rule configuration and identified
-an incorrect field comparison.
+I reviewed the custom detection rule and identified an
+incorrect field comparison.
 
 The rule was comparing the target username against
 a SID-based regular expression.
+
+![Initial Custom Rule Configuration](screenshots/windows-wazuh-custom-rule-monitor-guest-account.png)
+
+*Figure 1 — Initial custom Wazuh rule configuration
+showing the field mismatch before correction.*
 
 **Incorrect configuration:**
 
@@ -1200,35 +1200,34 @@ a SID-based regular expression.
 <field name="win.eventdata.targetSid" type="pcre2">-501$</field>
 ```
 
-The corrected configuration matches the target account's
+The corrected configuration evaluates the target account's
 Security Identifier instead of its username.
 
-After applying the correction, I repeated the
-account enablement simulation to validate the rule.
+After correcting the detection logic, I repeated the
+account enablement simulation to validate the custom rule.
 
 ### 7.5 — Successful Custom Detection Validation
 
-Wazuh successfully triggered custom rule 100002
-following the Guest account enablement activity.
+Wazuh successfully triggered custom rule 100002 following
+the Guest account enablement activity.
 
 ![Successful Custom Wazuh Alert](screenshots/windows-wazuh-alerts-rule-100002.png)
 
-*Figure 3 — Successful custom detection of Windows
+*Figure 2 — Successful custom detection of Windows
 Guest account enablement.*
 
 **Investigation findings:**
 
 | Field | Value |
 |---|---|
+| Agent | JROSA-Windows |
 | Event ID | 4722 |
 | Custom rule ID | 100002 |
 | Configured rule level | 10 |
 | Endpoint | DESKTOP-KQ8D7MG |
 | Initiating account | Virtual |
-| Target account | Guest |
 | Event date | December 4, 2026 |
-| Timestamp | 15:32:54 |
-| MITRE ATT&CK mapping | T1098 - Account Manipulation |
+| Timestamp | 15:32:54.861 |
 | Detection result | Successful |
 
 **Generated alert description:**
@@ -1240,17 +1239,21 @@ endpoint and the account responsible for enabling
 the Guest account.
 
 This confirmed that the custom detection rule was
-successfully configured and operational.
+successfully configured and operational within the
+lab environment.
 
 ### 7.6 — Security Implications
 
 Unauthorized Guest account enablement may indicate:
 
 - Unauthorized account manipulation.
-- Security configuration changes.
+- Unauthorized security configuration changes.
 - Attempts to establish persistence.
 - Potential insider threats.
 - Attempts to gain unauthorized system access.
+
+This detection is mapped to MITRE ATT&CK
+T1098 — Account Manipulation.
 
 In a production SOC environment, I would investigate
 whether the account enablement was authorized,
@@ -1258,35 +1261,40 @@ identify the initiating account, review related
 authentication events, and determine whether the
 Guest account should be disabled.
 
-This detection is associated with MITRE ATT&CK
-T1098 — Account Manipulation.
+The alert itself does not establish malicious intent
+and requires further investigation.
 
 ### 7.7 — Detection Limitations
 
-The custom rule detects Guest account enablement events.
+The custom rule detects events associated with enabling
+the built-in Guest account.
 
 It does not identify Guest accounts that were already
 enabled before monitoring began.
 
-Additional validation could include testing a renamed
-Guest account and enabling a regular user account to
-verify detection specificity.
+Additional validation could include:
+
+- Testing detection against a renamed Guest account.
+- Enabling a regular user account to verify that the
+  custom rule does not generate an unrelated alert.
+- Implementing security configuration assessment
+  checks to identify already-enabled Guest accounts.
 
 ### Completed Objectives
 
 - Developed a custom Wazuh XML detection rule.
+- Implemented parent-child rule matching.
 - Configured SID-based account detection.
 - Implemented PCRE2 regular expression matching.
 - Simulated Windows Guest account enablement.
 - Investigated default Wazuh security alerts.
 - Troubleshot and corrected custom detection logic.
 - Successfully validated custom rule 100002.
-- Implemented dynamic alert descriptions.
+- Verified dynamic alert descriptions.
 - Mapped the detection to MITRE ATT&CK T1098.
 - Evaluated security implications and detection limitations.
 
 ---
-
 
 ## Project Progress
 
