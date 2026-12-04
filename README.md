@@ -1296,6 +1296,371 @@ Additional validation could include:
 
 ---
 
+---
+
+## Phase 8 — Automated Threat Detection and Active Response
+
+### Objective
+
+Develop and validate automated threat detection and
+incident response capabilities using Wazuh to identify
+repeated SSH authentication failures and automatically
+block suspicious source IP addresses.
+
+### 8.1 — Custom SSH Brute-Force Detection Rule
+
+I developed a custom Wazuh detection rule to identify
+multiple SSH authentication failures originating from
+the same source IP address.
+
+The rule was added to the Wazuh manager's custom
+rules configuration file:
+
+`/var/ossec/etc/rules/local_rules.xml`
+
+**Custom rule configuration:**
+
+```xml
+<group name="local,syslog,sshd,authentication_failed,">
+
+  <rule id="100101" level="10" frequency="3" timeframe="120">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>Multiple SSH login failures observed from the same source IP</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failed,ssh_bruteforce,credential_access,</group>
+  </rule>
+
+</group>
+```
+
+**Detection configuration:**
+
+| Field | Value |
+|---|---|
+| Custom rule ID | 100101 |
+| Correlation rule ID | 5760 |
+| Rule level | 10 |
+| Configured frequency | 3 |
+| Timeframe | 120 seconds |
+| Correlation condition | Same source IP address |
+| MITRE ATT&CK | T1110 — Brute Force |
+| Tactic | Credential Access |
+
+The rule correlates repeated authentication failures
+to identify potentially suspicious SSH activity.
+
+### 8.2 — Wazuh Active Response Configuration
+
+To extend the detection capability beyond alert
+generation, I configured Wazuh Active Response
+to automatically block the source IP address
+associated with custom rule 100101.
+
+I modified the Wazuh manager configuration file:
+
+`/var/ossec/etc/ossec.conf`
+
+**Firewall command definition:**
+
+```xml
+<command>
+  <name>firewall-drop</name>
+  <executable>firewall-drop</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
+```
+
+**Active Response configuration:**
+
+```xml
+<active-response>
+  <disabled>no</disabled>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>100101</rules_id>
+</active-response>
+```
+
+The `local` execution location allows the response
+to run on the monitored endpoint that generated
+the security alert.
+
+### 8.3 — Configuration Troubleshooting
+
+During configuration, the Wazuh manager failed
+to restart, resulting in the Wazuh API becoming
+unavailable.
+
+The dashboard displayed an internal server error
+and reported that the API connection was offline.
+
+To identify the root cause, I validated the Wazuh
+configuration using the following command:
+
+```bash
+sudo /var/ossec/bin/wazuh-analysisd -t
+```
+
+The validation identified an invalid Active Response
+command within the `ossec.conf` configuration file.
+
+The issue was caused by an extra character preceding
+the `firewall-drop` command.
+
+**Incorrect configuration:**
+
+```xml
+<command>>firewall-drop</command>
+```
+
+**Corrected configuration:**
+
+```xml
+<command>firewall-drop</command>
+```
+
+After correcting the configuration, I was able
+to proceed with Active Response testing.
+
+This troubleshooting process demonstrated the
+importance of validating configuration changes
+before restarting critical security services.
+
+### 8.4 — Active Response Verification
+
+To verify that the firewall response was registered
+with the Wazuh manager, I executed the following command:
+
+```bash
+sudo /var/ossec/bin/agent_control -L
+```
+
+The output confirmed that the `firewall-drop`
+Active Response command was available.
+
+![Active Response Verification](screenshots/linux-active-response-check.png)
+
+*Figure 1 — Verification of the registered firewall-drop
+Active Response command on the Wazuh manager.*
+
+### 8.5 — SSH Brute-Force Attack Simulation
+
+To validate the detection and automated response,
+I initiated an SSH connection from the Windows
+endpoint to the monitored Ubuntu endpoint.
+
+```powershell
+ssh jrosa@192.168.62.129
+```
+
+I intentionally entered incorrect passwords to
+generate repeated SSH authentication failures.
+
+Simultaneously, I monitored network connectivity
+to the Ubuntu endpoint using a continuous ping.
+
+```powershell
+ping 192.168.62.129 -t
+```
+
+Before triggering the detection, the Ubuntu
+endpoint successfully responded to ICMP requests.
+
+Following the failed authentication attempts,
+the ping requests began timing out.
+
+![SSH Authentication Failure and Connectivity Test](screenshots/linux-ping-test-failed-authentication-timed-out.png)
+
+*Figure 2 — Failed SSH authentication attempts followed
+by loss of network connectivity to the Ubuntu endpoint.*
+
+**Simulation details:**
+
+| Field | Value |
+|---|---|
+| Source endpoint | Windows |
+| Source IP | 192.168.62.130 |
+| Destination endpoint | Ubuntu |
+| Destination IP | 192.168.62.129 |
+| Target account | jrosa |
+| Authentication method | Password |
+| Authentication result | Failed |
+| Connectivity before response | Successful |
+| Connectivity after response | Timed out |
+
+### 8.6 — Detection and Active Response Alert Investigation
+
+I investigated the resulting security alerts within
+the Wazuh dashboard.
+
+The custom detection rule successfully identified
+multiple SSH authentication failures originating
+from the same source IP address.
+
+Wazuh subsequently executed the `firewall-drop`
+Active Response command.
+
+![Wazuh Active Response Alerts](screenshots/linux-active-response-wazuh.png)
+
+*Figure 3 — Wazuh detecting repeated SSH authentication
+failures and automatically blocking the source IP address.*
+
+**Observed security alerts:**
+
+| Timestamp | Description |
+|---|---|
+| 17:46:17.975 | Multiple SSH login failures observed from the same source IP |
+| 17:46:17.977 | syslog: User missed the password more than one time |
+| 17:46:19.801 | Host Blocked by firewall-drop Active Response |
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Event date | December 4, 2026 |
+| Triggering custom rule ID | 100101 |
+| Configured rule level | 10 |
+| Response command | firewall-drop |
+| Blocked source IP | 192.168.62.130 |
+| Approximate response interval | 1.826 seconds |
+| Detection result | Successful |
+| Automated containment | Successful |
+
+The recorded timestamps indicate that approximately
+1.826 seconds elapsed between the custom detection
+alert and the Active Response confirmation alert.
+
+This demonstrated automated containment following
+the detection of suspicious authentication activity.
+
+### 8.7 — Firewall Rule Verification and Manual Recovery
+
+To confirm that Wazuh successfully modified the
+Ubuntu endpoint's firewall, I inspected the
+iptables configuration.
+
+```bash
+sudo iptables -L -n --line-numbers
+```
+
+The firewall contained DROP rules targeting the
+Windows endpoint's source IP address:
+
+`192.168.62.130`
+
+The blocking rules were present in both the
+INPUT and FORWARD chains.
+
+**Observed firewall configuration:**
+
+| Chain | Action | Source IP |
+|---|---|---|
+| INPUT | DROP | 192.168.62.130 |
+| FORWARD | DROP | 192.168.62.130 |
+
+After validating the automated response, I manually
+removed the blocking rules to allow communication
+from the Windows endpoint again.
+
+**Commands executed:**
+
+```bash
+sudo iptables -D INPUT 1
+sudo iptables -D FORWARD 1
+```
+
+I then reviewed the firewall configuration again:
+
+```bash
+sudo iptables -L -n --line-numbers
+```
+
+The resulting output confirmed that both DROP
+rules had been successfully removed.
+
+![Firewall Verification and Recovery](screenshots/linux-restoring-connectivity-on-ubuntu.png)
+
+*Figure 4 — Verification and manual removal of
+firewall rules created by Wazuh Active Response.*
+
+The rule numbers were verified before deletion
+to avoid removing unrelated firewall rules.
+
+### 8.8 — Incident Response Analysis
+
+This simulation demonstrated multiple stages
+of the incident response process.
+
+| Stage | Implementation | Result |
+|---|---|---|
+| Detection | Custom Wazuh rule 100101 | Successful |
+| Analysis | SSH authentication alert investigation | Successful |
+| Containment | Automated source IP blocking | Successful |
+| Verification | ICMP testing and iptables inspection | Successful |
+| Recovery | Manual firewall rule removal | Successful |
+| Documentation | Evidence and investigation findings | Completed |
+
+The integration of custom detection rules and
+Active Response demonstrated how a SIEM platform
+can automatically initiate defensive actions
+following the identification of suspicious activity.
+
+### 8.9 — Security Implications and Limitations
+
+Automated IP blocking can help mitigate:
+
+- SSH brute-force attempts.
+- Repeated unauthorized authentication attempts.
+- Credential guessing activity.
+- Suspicious remote access attempts.
+
+This detection is associated with MITRE ATT&CK
+T1110 — Brute Force.
+
+However, automated blocking must be implemented
+carefully to avoid disrupting legitimate users
+and business operations.
+
+Repeated authentication failures do not necessarily
+indicate malicious activity. Legitimate users may
+also enter incorrect credentials multiple times.
+
+In a production SOC environment, I would consider:
+
+- Trusted IP address allowlisting.
+- Temporary blocking periods.
+- False-positive analysis.
+- Authentication failure thresholds.
+- Business impact assessment.
+- Firewall rule rollback procedures.
+- Monitoring and investigating subsequent activity.
+
+All testing was performed within an authorized
+and controlled virtual lab environment.
+
+### Completed Objectives
+
+- Developed a custom SSH brute-force detection rule.
+- Implemented frequency-based event correlation.
+- Correlated authentication failures by source IP.
+- Configured Wazuh Active Response.
+- Troubleshot Wazuh manager configuration errors.
+- Verified registered Active Response commands.
+- Simulated repeated SSH authentication failures.
+- Successfully triggered automated IP blocking.
+- Investigated detection and response alerts.
+- Verified firewall modifications using iptables.
+- Validated network connectivity disruption.
+- Manually removed automated firewall rules.
+- Evaluated incident response effectiveness.
+- Mapped suspicious activity to MITRE ATT&CK T1110.
+- Documented automated containment and recovery procedures.
+
+---
+
 ## Project Progress
 
 - [x] Configure Windows and Linux virtual machines
