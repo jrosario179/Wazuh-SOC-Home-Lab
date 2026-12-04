@@ -2,8 +2,8 @@
 
 Hands-on, cross-platform SOC home lab demonstrating SIEM
 deployment, security monitoring, threat detection, log
-analysis, event correlation, and security alert investigation
-using Wazuh.
+analysis, event correlation, security alert investigation,
+and custom detection rule development using Wazuh.
 
 ## Project Overview
 
@@ -18,8 +18,9 @@ capabilities.
 
 Key implementations include Windows account activity monitoring,
 administrative privilege investigation, Linux SSH authentication
-analysis, custom SOC dashboards, and cross-platform real-time
-File Integrity Monitoring (FIM).
+analysis, custom SOC dashboards, cross-platform real-time
+File Integrity Monitoring (FIM), and custom Wazuh detection
+rule development and validation.
 
 ## Project Objectives
 
@@ -1075,6 +1076,218 @@ appropriate response.
 
 ---
 
+
+---
+
+## Phase 7 — Custom Detection Rule Development
+
+### Objective
+
+Develop, configure, and validate custom Wazuh detection
+rules to identify potentially unauthorized security-sensitive
+activity on monitored endpoints.
+
+### 7.1 — Windows Guest Account Enablement Detection
+
+To improve visibility into potentially unauthorized account
+activity, I developed a custom Wazuh detection rule to
+identify when the built-in Windows Guest account is enabled.
+
+Windows Security Event ID 4722 is generated when a
+user account is enabled.
+
+Although Wazuh already detects general account enablement,
+the custom rule provides a dedicated, higher-severity
+alert specifically targeting the built-in Guest account.
+
+### 7.2 — Custom Rule Configuration
+
+I modified the Wazuh manager's `local_rules.xml`
+configuration file to create custom rule 100002.
+
+The rule uses SID-based matching to identify the built-in
+Guest account by its relative identifier (RID) of 501.
+
+This detection method allows the rule to identify the
+Guest account even if its username has been changed.
+
+**Custom rule configuration:**
+
+```xml
+<group name="windows,windows_security,account_changed,adduser,">
+
+  <rule id="100002" level="10">
+    <if_sid>60109</if_sid>
+
+    <field name="win.system.eventID">^4722$</field>
+
+    <field name="win.eventdata.targetSid" type="pcre2">-501$</field>
+
+    <description>Windows: Guest account enabled on $(win.system.computer) by $(win.eventdata.subjectUserName).</description>
+
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+
+    <group>account_changed,guest_account_enabled,persistence,</group>
+  </rule>
+
+</group>
+```
+
+![Custom Wazuh Detection Rule](screenshots/windows-wazuh-custom-rule-monitor-guest-account.webp)
+
+*Figure 1 — Custom Wazuh XML rule for detecting
+Windows Guest account enablement.*
+
+**Detection configuration:**
+
+| Field | Value |
+|---|---|
+| Custom rule ID | 100002 |
+| Parent rule ID | 60109 |
+| Windows Event ID | 4722 |
+| Rule level | 10 |
+| Target account | Built-in Guest |
+| Detection field | win.eventdata.targetSid |
+| Matching pattern | -501$ |
+| Regex engine | PCRE2 |
+| MITRE ATT&CK | T1098 - Account Manipulation |
+
+### 7.3 — Account Enablement Simulation and Initial Alert Analysis
+
+To validate the detection, I enabled the built-in Guest
+account on the monitored Windows endpoint.
+
+Wazuh successfully collected the resulting Windows
+Security events.
+
+![Initial Windows Account Alerts](screenshots/windows-wazuh-alerts-guest-enabled-disabled.webp)
+
+*Figure 2 — Default Wazuh alerts generated following
+Windows account enablement.*
+
+**Initial investigation findings:**
+
+| Event ID | Rule ID | Description |
+|---|---|---|
+| 4722 | 60109 | User account enabled or created |
+| 4738 | 60110 | User account changed |
+
+The initial results confirmed that Windows security
+telemetry was successfully collected and processed.
+
+However, the custom rule did not trigger during
+the initial test.
+
+### 7.4 — Detection Troubleshooting
+
+I reviewed the custom rule configuration and identified
+an incorrect field comparison.
+
+The rule was comparing the target username against
+a SID-based regular expression.
+
+**Incorrect configuration:**
+
+```xml
+<field name="win.eventdata.targetUserName" type="pcre2">-501$</field>
+```
+
+**Corrected configuration:**
+
+```xml
+<field name="win.eventdata.targetSid" type="pcre2">-501$</field>
+```
+
+The corrected configuration matches the target account's
+Security Identifier instead of its username.
+
+After applying the correction, I repeated the
+account enablement simulation to validate the rule.
+
+### 7.5 — Successful Custom Detection Validation
+
+Wazuh successfully triggered custom rule 100002
+following the Guest account enablement activity.
+
+![Successful Custom Wazuh Alert](screenshots/windows-wazuh-alerts-rule-100002.webp)
+
+*Figure 3 — Successful custom detection of Windows
+Guest account enablement.*
+
+**Investigation findings:**
+
+| Field | Value |
+|---|---|
+| Event ID | 4722 |
+| Custom rule ID | 100002 |
+| Configured rule level | 10 |
+| Endpoint | DESKTOP-KQ8D7MG |
+| Initiating account | Virtual |
+| Target account | Guest |
+| Event date | December 4, 2026 |
+| Timestamp | 15:32:54 |
+| MITRE ATT&CK mapping | T1098 - Account Manipulation |
+| Detection result | Successful |
+
+**Generated alert description:**
+
+> Windows: Guest account enabled on DESKTOP-KQ8D7MG by Virtual.
+
+The generated alert dynamically identified the affected
+endpoint and the account responsible for enabling
+the Guest account.
+
+This confirmed that the custom detection rule was
+successfully configured and operational.
+
+### 7.6 — Security Implications
+
+Unauthorized Guest account enablement may indicate:
+
+- Unauthorized account manipulation.
+- Security configuration changes.
+- Attempts to establish persistence.
+- Potential insider threats.
+- Attempts to gain unauthorized system access.
+
+In a production SOC environment, I would investigate
+whether the account enablement was authorized,
+identify the initiating account, review related
+authentication events, and determine whether the
+Guest account should be disabled.
+
+This detection is associated with MITRE ATT&CK
+T1098 — Account Manipulation.
+
+### 7.7 — Detection Limitations
+
+The custom rule detects Guest account enablement events.
+
+It does not identify Guest accounts that were already
+enabled before monitoring began.
+
+Additional validation could include testing a renamed
+Guest account and enabling a regular user account to
+verify detection specificity.
+
+### Completed Objectives
+
+- Developed a custom Wazuh XML detection rule.
+- Configured SID-based account detection.
+- Implemented PCRE2 regular expression matching.
+- Simulated Windows Guest account enablement.
+- Investigated default Wazuh security alerts.
+- Troubleshot and corrected custom detection logic.
+- Successfully validated custom rule 100002.
+- Implemented dynamic alert descriptions.
+- Mapped the detection to MITRE ATT&CK T1098.
+- Evaluated security implications and detection limitations.
+
+---
+
+
 ## Project Progress
 
 - [x] Configure Windows and Linux virtual machines
@@ -1093,11 +1306,14 @@ appropriate response.
 - [x] Investigate successful SSH authentication
 - [x] Analyze Linux authentication logs
 - [x] Correlate SSH session opening and closing events
+- [x] Create custom SOC security monitoring dashboards
 - [ ] Investigate Linux account discovery and data staging
-- [ ] Configure and test file integrity monitoring (FIM)
-- [ ] Investigate and triage security alerts
-- [ ] Map detected activity to MITRE ATT&CK techniques
-- [ ] Create and test custom detection rules
+- [x] Configure and test file integrity monitoring (FIM)
+- [x] Investigate and triage security alerts
+- [x] Map detected activity to MITRE ATT&CK techniques
+- [x] Create and test custom detection rules
+- [x] Develop Windows Guest Account enablement detection
+- [x] Troubleshoot and validate custom detection rules
 - [ ] Write security incident reports
 
 ## Documentation
@@ -1123,6 +1339,19 @@ appropriate response.
 - SSH session lifecycle analysis
 - MITRE ATT&CK technique mapping
 - Security event analysis and interpretation
+- File Integrity Monitoring (FIM)
+- Cross-Platform file modification and deletion detection
+- SOC dashboard creation and visualization
+- Security alert severity analysis
+
+### Detection Engineering
+- Custom SIEM detection rule development
+- Wazuh XML ruleset configuration
+- Parent-child rule matching
+- PCRE2 regular expression matching
+- SID-based account detection
+- Custom alert severity and dynamic description configuration
+- Detection rule troubleshooting and validation
 
 ### Identity and Access Security
 - User account activity monitoring
@@ -1173,6 +1402,8 @@ appropriate response.
 - Security risk and impact analysis
 
 ## Disclaimer
+
+All security simulations are conducted on authorized virtual machines within a controlled lab environment for educational purposes.
 
 ## Project References
 
