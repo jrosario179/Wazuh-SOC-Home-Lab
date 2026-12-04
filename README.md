@@ -1791,9 +1791,3 @@ This home lab is based on the MyDFIR Wazuh SOC Lab series. I implemented the lab
 - [MyDFIR - Build a SOC Lab with Wazuh: The Investigation (Part 7)](https://www.youtube.com/watch?v=EyYd1JIjTqs)
 
 - [Wazuh Official Documentation](https://documentation.wazuh.com/)
-
-
-
-All security simulations are conducted on authorized
-virtual machines within a controlled lab environment
-for educational purposes.
