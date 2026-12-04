@@ -1422,6 +1422,7 @@ This home lab is based on the MyDFIR Wazuh SOC Lab series. I implemented the lab
 - [MyDFIR - Build a SOC Lab with Wazuh: Generate + Read Telemetry (Part 3)](https://www.youtube.com/watch?v=e7453Rhj1_o)
 - [MyDFIR - Build a SOC Lab with Wazuh: Build Your SOC Dashboard (Part 4)](https://www.youtube.com/watch?v=wkfW_qu6kDw)
 - [MyDFIR - Build a SOC Lab with Wazuh: File Integrity Monitor + Rules (Part 5)](https://www.youtube.com/watch?v=jLJHIEmvXVY)
+- [MyDFIR - Build a SOC Lab with Wazuh: Active Response (Part 6)](https://www.youtube.com/watch?v=jspmnZVVKO4)
 
 - [Wazuh Official Documentation](https://documentation.wazuh.com/)
 
