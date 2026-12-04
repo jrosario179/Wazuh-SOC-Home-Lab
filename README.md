@@ -35,7 +35,14 @@ rule development and validation.
 - Configure and validate real-time File Integrity Monitoring (FIM).
 - Investigate security alerts, rule IDs, and severity levels.
 - Map applicable security activity to MITRE ATT&CK techniques.
-- Develop and test custom detection rules.
+- Develop, troubleshoot, and validate custom detection rules.
+- Implement frequency-based and source IP-based event correlation.
+- Configure and validate Wazuh Active Response.
+- Implement automated threat containment through source IP blocking.
+- Investigate Linux firewall modifications using iptables.
+- Perform manual firewall rule rollback and recovery procedures.
+- Troubleshoot SIEM configuration and service failures.
+- Evaluate detection and automated response effectiveness.
 - Document security incidents and response procedures.
 
 ## Technologies Used
@@ -55,6 +62,8 @@ rule development and validation.
 - Microsoft Sysinternals Sysmon
 - Sysmon for Linux
 - Wazuh File Integrity Monitoring (FIM)
+- Wazuh Active Response
+- Wazuh Custom Ruleset
 
 ### Security Telemetry and Analysis
 - Windows Security Event Logs
@@ -70,8 +79,12 @@ rule development and validation.
 - Bash
 - XML
 - OpenSSH
+- iptables
+- systemd
+- PCRE2 Regular Expressions
 
 ### Documentation and Version Control
+
 - GitHub
 
 ## Phase 1: Wazuh Infrastructure Deployment
@@ -1663,31 +1676,110 @@ and controlled virtual lab environment.
 
 ## Project Progress
 
-- [x] Configure Windows and Linux virtual machines
-- [x] Install and configure Wazuh server
-- [x] Deploy Windows agent
-- [x] Deploy Linux agent
-- [x] Install Sysmon on Windows and Linux
+### Phase 1 — Wazuh Infrastructure Deployment
+- [x] Configure virtual machine resources
+- [x] Install and configure Ubuntu Server
+- [x] Install and configure Wazuh Manager
+- [x] Install and configure Wazuh Indexer
+- [x] Install and configure Wazuh Dashboard
+- [x] Verify Wazuh services
+- [x] Investigate listening network ports
+- [x] Verify Wazuh dashboard accessibility
+
+### Phase 2 — Endpoint Deployment and Telemetry Collection
+- [x] Deploy Windows Wazuh agent
+- [x] Deploy Linux Wazuh agent
+- [x] Verify endpoint connectivity
+- [x] Install Sysmon on Windows
+- [x] Install Sysmon on Linux
 - [x] Configure security log collection
-- [x] Verify endpoint telemetry ingestion
+- [x] Verify centralized telemetry ingestion
+- [x] Investigate raw endpoint security events
+
+### Phase 3 — User Account Monitoring and Privilege Escalation
 - [x] Simulate Windows user account activity
 - [x] Investigate user account creation (Event ID 4720)
 - [x] Investigate user account deletion (Event ID 4726)
 - [x] Investigate administrative group modifications (Event ID 4732)
-- [x] Perform security event filtering and correlation
-- [x] Simulate and investigate failed login attempts
-- [x] Investigate successful SSH authentication
-- [x] Analyze Linux authentication logs
+- [x] Identify initiating and target accounts
+- [x] Correlate security events using SIDs and Logon IDs
+- [x] Investigate administrative privilege assignment
+- [x] Evaluate unauthorized account activity
+
+### Phase 4 — Linux SSH Authentication and Session Monitoring
+- [x] Simulate successful SSH authentication
+- [x] Simulate failed SSH authentication
+- [x] Investigate Linux authentication logs
+- [x] Analyze SSH and PAM security events
+- [x] Identify source and destination IP addresses
+- [x] Investigate invalid user authentication attempts
 - [x] Correlate SSH session opening and closing events
-- [x] Create custom SOC security monitoring dashboards
-- [ ] Investigate Linux account discovery and data staging
-- [x] Configure and test file integrity monitoring (FIM)
-- [x] Investigate and triage security alerts
-- [x] Map detected activity to MITRE ATT&CK techniques
-- [x] Create and test custom detection rules
-- [x] Develop Windows Guest Account enablement detection
-- [x] Troubleshoot and validate custom detection rules
-- [ ] Write security incident reports
+- [x] Calculate SSH session duration
+
+### Phase 5 — Custom SOC Dashboard and Security Monitoring
+- [x] Create a centralized SOC monitoring dashboard
+- [x] Configure security metric visualizations
+- [x] Configure time-series visualizations
+- [x] Configure security event data tables
+- [x] Visualize failed Windows logon activity
+- [x] Monitor Windows account and group modifications
+- [x] Visualize failed Linux SSH authentication
+- [x] Consolidate cross-platform security telemetry
+
+### Phase 6 — Cross-Platform File Integrity Monitoring
+- [x] Configure real-time Windows File Integrity Monitoring
+- [x] Configure real-time Linux File Integrity Monitoring
+- [x] Simulate sensitive file modifications
+- [x] Simulate sensitive file deletions
+- [x] Validate Windows file integrity alerts
+- [x] Validate Linux file integrity alerts
+- [x] Investigate integrity checksum changes
+- [x] Analyze Wazuh rule IDs and severity levels
+- [x] Compare cross-platform detection capabilities
+
+### Phase 7 — Custom Detection Rule Development
+- [x] Develop custom Wazuh XML detection rules
+- [x] Implement parent-child rule matching
+- [x] Detect Windows Guest account enablement
+- [x] Implement SID-based account detection
+- [x] Implement PCRE2 regular expression matching
+- [x] Configure custom alert severity levels
+- [x] Configure dynamic alert descriptions
+- [x] Troubleshoot custom detection rules
+- [x] Validate custom rule 100002
+- [x] Map detections to MITRE ATT&CK techniques
+
+### Phase 8 — Automated Threat Detection and Active Response
+- [x] Develop a custom SSH brute-force detection rule
+- [x] Implement frequency-based event correlation
+- [x] Implement source IP-based event correlation
+- [x] Validate custom rule 100101
+- [x] Configure Wazuh Active Response
+- [x] Configure the firewall-drop response command
+- [x] Verify registered Active Response commands
+- [x] Simulate repeated SSH authentication failures
+- [x] Validate automated source IP blocking
+- [x] Investigate Active Response security alerts
+- [x] Verify Linux firewall modifications using iptables
+- [x] Validate automated threat containment
+- [x] Verify network connectivity disruption
+- [x] Perform manual firewall rule rollback
+- [x] Troubleshoot Wazuh configuration errors
+- [x] Troubleshoot Wazuh Manager service failures
+- [x] Investigate Wazuh API connectivity failures
+- [x] Document incident containment and recovery procedures
+
+### Future Objectives
+- [ ] Validate automatic IP unblocking
+- [ ] Verify network connectivity following firewall rollback
+- [ ] Implement trusted IP address allowlisting
+- [ ] Perform false-positive detection testing
+- [ ] Investigate Linux account discovery
+- [ ] Investigate Linux data staging
+- [ ] Detect suspicious PowerShell execution
+- [ ] Develop additional custom detection rules
+- [ ] Conduct end-to-end security incident investigations
+- [ ] Write formal security incident reports
 
 ## Documentation
 
