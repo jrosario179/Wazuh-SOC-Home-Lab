@@ -1135,7 +1135,7 @@ Guest account even if its username has been changed.
 </group>
 ```
 
-![Custom Wazuh Detection Rule](screenshots/windows-wazuh-custom-rule-monitor-guest-account.webp)
+![Custom Wazuh Detection Rule](screenshots/windows-wazuh-custom-rule-monitor-guest-account.png)
 
 *Figure 1 — Custom Wazuh XML rule for detecting
 Windows Guest account enablement.*
@@ -1162,7 +1162,7 @@ account on the monitored Windows endpoint.
 Wazuh successfully collected the resulting Windows
 Security events.
 
-![Initial Windows Account Alerts](screenshots/windows-wazuh-alerts-guest-enabled-disabled.webp)
+![Initial Windows Account Alerts](screenshots/windows-wazuh-alerts-guest-enabled-disabled.png)
 
 *Figure 2 — Default Wazuh alerts generated following
 Windows account enablement.*
@@ -1211,7 +1211,7 @@ account enablement simulation to validate the rule.
 Wazuh successfully triggered custom rule 100002
 following the Guest account enablement activity.
 
-![Successful Custom Wazuh Alert](screenshots/windows-wazuh-alerts-rule-100002.webp)
+![Successful Custom Wazuh Alert](screenshots/windows-wazuh-alerts-rule-100002.png)
 
 *Figure 3 — Successful custom detection of Windows
 Guest account enablement.*
