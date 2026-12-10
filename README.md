@@ -1732,8 +1732,55 @@ In a production SOC environment, I would consider:
 - Firewall rule rollback procedures.
 - Monitoring and investigating subsequent activity.
 
-All testing was performed within an authorized
-and controlled virtual lab environment.
+### 8.10 — Automatic Active Response Recovery
+
+Following the initial Active Response validation, I enhanced
+the configuration to support automatic firewall rule removal
+after a specified timeout.
+
+The Active Response configuration was updated to include
+a 60-second timeout:
+
+```xml
+<active-response>
+  <disabled>no</disabled>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>100101</rules_id>
+  <timeout>60</timeout>
+</active-response>
+```
+
+This configuration allows Wazuh to automatically reverse
+the firewall blocking action after the configured timeout.
+
+The enhanced configuration was subsequently tested and
+validated during the Phase 9 incident investigation.
+
+**Validation results:**
+
+| Verification | Result |
+|---|---|
+| Configured timeout | 60 seconds |
+| Observed containment duration | Approximately 61 seconds |
+| Automated IP blocking | Successful |
+| Firewall rule verification | Successful |
+| Automatic response reversal | Successful |
+| Network connectivity restoration | Successful |
+| Manual intervention required | No |
+
+The investigation verified automated containment and
+recovery using:
+
+- Wazuh Active Response logs (active-responses.log).
+- Linux firewall inspection using iptables.
+- Windows PowerShell Test-NetConnection.
+- Correlation of response execution and reversal timestamps.
+
+This improvement demonstrated that Wazuh could automatically
+detect suspicious authentication activity, contain the source
+IP address, and restore network connectivity without requiring
+manual firewall rule removal.
 
 ### Completed Objectives
 
@@ -1752,6 +1799,188 @@ and controlled virtual lab environment.
 - Evaluated incident response effectiveness.
 - Mapped suspicious activity to MITRE ATT&CK T1110.
 - Documented automated containment and recovery procedures.
+- Configured timed Active Response containment.
+- Validated automatic firewall rule removal.
+- Investigated Active Response execution and reversal logs.
+- Verified network recovery using PowerShell connectivity testing.
+- Demonstrated automated containment and recovery without manual intervention.
+
+---
+
+---
+
+## Phase 9 — Incident Investigation and Response
+
+### Objective
+
+Conduct an end-to-end security incident investigation across
+Windows and Linux endpoints using Wazuh SIEM, applying security
+event analysis, detection engineering, event correlation,
+containment, remediation, and recovery verification.
+
+### 9.1 — Investigation Overview
+
+On December 7, 2026, I conducted a comprehensive security
+incident investigation within the controlled SOC home lab
+environment.
+
+The investigation combined the security monitoring and
+response capabilities implemented throughout the previous
+phases of the project.
+
+| Field | Details |
+|---|---|
+| Incident ID | INC-001 |
+| Investigation Date | December 7, 2026 |
+| Detection Platform | Wazuh SIEM |
+| Monitored Endpoints | Windows and Linux |
+| Maximum Recorded Alert Level | 12 |
+| Simulated Threat Severity | High |
+| Actual Incident Impact | Low |
+| Classification | Authorized Security Simulation |
+| Final Status | Closed — True Positive (Simulation) |
+
+### 9.2 — Investigation Scope
+
+The investigation focused on five primary security activities:
+
+| Investigation | Focus |
+|---|---|
+| Windows Guest Account | Account modification and remediation |
+| Windows Account Lifecycle | Account creation, modification, and deletion |
+| Linux SSH Authentication | Failed and successful authentication activity |
+| Automated Active Response | Source IP blocking and automatic recovery |
+| File Integrity Monitoring | File creation, modification, deletion, and hash verification |
+
+### 9.3 — Investigation Methodology
+
+Throughout the investigation, I performed the following:
+
+- Reviewed Wazuh security alerts and raw archived events.
+- Filtered security telemetry using event IDs, rule IDs,
+  usernames, timestamps, and endpoint identifiers.
+- Correlated Windows account activity using Security
+  Identifiers (SIDs) and Logon IDs.
+- Investigated Linux SSH authentication and PAM session events.
+- Analyzed custom detection rules and alert severity levels.
+- Reconstructed a consolidated chronological incident timeline.
+- Verified automated containment through firewall inspection.
+- Confirmed automatic response reversal and network recovery.
+- Independently verified file integrity changes using SHA-256 hashes.
+- Mapped applicable security activity to MITRE ATT&CK techniques.
+- Evaluated investigation findings and evidence limitations.
+
+### 9.4 — Investigation Results
+
+| Investigation Metric | Result |
+|---|---|
+| Monitored Endpoints | 2 |
+| Maximum Recorded Alert Level | 12 |
+| Initial Failed SSH Authentication Attempts | 6 |
+| Configured Active Response Timeout | 60 seconds |
+| Observed Containment Duration | Approximately 61 seconds |
+| Automated Threat Containment | Successful |
+| Automatic Response Reversal | Successful |
+| Network Recovery Verification | Successful |
+| File Integrity Verification | Successful |
+| Actual System Compromise | None identified |
+| Investigation Status | Completed |
+
+### 9.5 — MITRE ATT&CK Mapping
+
+| Technique ID | Technique |
+|---|---|
+| T1098 | Account Manipulation |
+| T1136.001 | Create Account: Local Account |
+| T1110.001 | Brute Force: Password Guessing |
+| T1078 | Valid Accounts |
+| T1021.004 | Remote Services: SSH |
+| T1565.001 | Stored Data Manipulation |
+| T1070.004 | File Deletion |
+| T1485 | Data Destruction |
+
+These mappings describe potential adversarial behaviors
+represented by the simulated activities. They do not establish
+that an actual malicious attack or system compromise occurred.
+
+### 9.6 — Containment, Remediation, and Recovery
+
+The investigation demonstrated both manual and automated
+incident response capabilities.
+
+Response and recovery activities included:
+
+- Disabling the Windows Guest account.
+- Removing the temporary SOC-Test local user account.
+- Automatically blocking the source IP address associated
+  with repeated SSH authentication failures.
+- Verifying firewall rule implementation using iptables.
+- Confirming automatic firewall rule removal after the
+  configured timeout.
+- Verifying restored SSH connectivity using PowerShell.
+- Removing temporary files used during FIM testing.
+
+No additional emergency containment was required within
+the scope of the authorized security simulation.
+
+### 9.7 — Incident Investigation Report
+
+A formal incident investigation and response report was
+developed to document the complete investigation.
+
+The report includes:
+
+- Executive summary
+- Incident information and investigation scope
+- Endpoint information and lab architecture
+- Windows security event investigation
+- Linux SSH authentication investigation
+- Automated Active Response investigation
+- File Integrity Monitoring investigation
+- Consolidated incident timeline
+- Incident assessment
+- Containment, remediation, and recovery
+- Security recommendations
+- Lessons learned
+- Final incident disposition
+
+**[View Full INC-001 Incident Investigation and Response Report (PDF)](reports/INC-001-Incident-Investigation-and-Response-Report.pdf)**
+
+### 9.8 — Investigation Limitations
+
+The investigation distinguished verified security events
+from findings that could not be independently confirmed.
+
+Although Guest account modification and disablement were
+documented, a specific Guest account enablement event
+could not be independently verified during INC-001.
+
+The successful Guest account enablement detection documented
+in Phase 7 represents a separate validation exercise.
+
+These limitations were documented to maintain the accuracy
+and integrity of the investigation findings.
+
+### Completed Objectives
+
+- Conducted an end-to-end security incident investigation.
+- Investigated Windows and Linux security telemetry.
+- Correlated security events using multiple event attributes.
+- Investigated Windows account lifecycle activity.
+- Analyzed failed and successful SSH authentication.
+- Investigated custom detection rules and security alerts.
+- Verified automated threat containment.
+- Validated automatic Active Response reversal.
+- Confirmed network connectivity recovery.
+- Investigated file creation, modification, and deletion.
+- Verified file integrity changes using SHA-256 hashes.
+- Reconstructed a consolidated incident timeline.
+- Mapped simulated activity to MITRE ATT&CK techniques.
+- Evaluated incident severity and potential security impact.
+- Documented investigation findings and evidence limitations.
+- Developed security recommendations.
+- Produced a formal incident investigation and response report.
+- Completed and closed incident INC-001.
 
 ---
 
@@ -1849,18 +2078,57 @@ and controlled virtual lab environment.
 - [x] Troubleshoot Wazuh Manager service failures
 - [x] Investigate Wazuh API connectivity failures
 - [x] Document incident containment and recovery procedures
+- [x] Configure timed Active Response containment
+- [x] Validate automatic IP unblocking
+- [x] Investigate Active Response execution and reversal logs
+- [x] Verify network connectivity following automatic recovery
+- [x] Validate automated containment and recovery without manual intervention
 
-### Future Objectives
-- [ ] Validate automatic IP unblocking
-- [ ] Verify network connectivity following firewall rollback
-- [ ] Implement trusted IP address allowlisting
-- [ ] Perform false-positive detection testing
-- [ ] Investigate Linux account discovery
-- [ ] Investigate Linux data staging
-- [ ] Detect suspicious PowerShell execution
-- [ ] Develop additional custom detection rules
-- [ ] Conduct end-to-end security incident investigations
-- [ ] Write formal security incident reports
+### Phase 9 — Incident Investigation and Response
+- [x] Conduct an end-to-end security incident investigation
+- [x] Investigate Windows Guest account activity
+- [x] Investigate Windows account creation and deletion
+- [x] Correlate account activity using SIDs and timestamps
+- [x] Investigate failed and successful SSH authentication
+- [x] Analyze Wazuh detection rules and alert severity levels
+- [x] Investigate automated threat containment
+- [x] Verify automatic Active Response reversal
+- [x] Confirm network connectivity restoration
+- [x] Investigate file creation, modification, and deletion
+- [x] Independently verify SHA-256 file integrity hashes
+- [x] Reconstruct a consolidated incident timeline
+- [x] Map simulated activities to MITRE ATT&CK techniques
+- [x] Assess incident severity and potential security impact
+- [x] Document investigation findings and evidence limitations
+- [x] Document containment, remediation, and recovery
+- [x] Develop security recommendations
+- [x] Write a formal incident investigation and response report
+- [x] Complete and close incident INC-001
+- [x] Publish incident investigation report on GitHub
+
+**Project Status:** Completed
+
+**Completed Phases:** 9 of 9
+
+All planned core infrastructure, monitoring, detection,
+investigation, and incident response objectives have been
+completed within the controlled SOC lab environment.
+
+### Potential Future Enhancements
+
+All nine core project phases have been completed.
+The following enhancements represent opportunities
+for continued learning and expansion of the SOC lab:
+
+- Implement trusted IP address allowlisting.
+- Perform additional false-positive detection testing.
+- Investigate Linux account discovery and data staging.
+- Develop detections for suspicious PowerShell execution.
+- Expand custom detection rules and MITRE ATT&CK coverage.
+- Develop additional incident investigation scenarios.
+- Explore threat intelligence integration.
+- Expand automated incident response capabilities.
+- Improve evidence collection and investigation workflows.
 
 ## Documentation
 
@@ -1946,6 +2214,46 @@ and controlled virtual lab environment.
 - Security investigation findings
 - Evidence-based event correlation
 - Security risk and impact analysis
+
+## Project Conclusion
+
+This project successfully demonstrated the deployment,
+configuration, and operation of a cross-platform Security
+Operations Center (SOC) home lab using Wazuh SIEM.
+
+Throughout all nine phases, I gained hands-on experience
+in endpoint security monitoring, centralized log collection,
+security event analysis, detection engineering, incident
+investigation, and automated incident response.
+
+The project demonstrated the ability to:
+
+- Deploy and maintain centralized SIEM infrastructure.
+- Monitor Windows and Linux endpoints.
+- Investigate and correlate security events.
+- Develop, troubleshoot, and validate custom detection rules.
+- Configure cross-platform File Integrity Monitoring.
+- Implement automated threat containment and recovery.
+- Conduct and document an end-to-end security incident investigation.
+
+The project concluded with INC-001, a comprehensive incident
+investigation involving Windows account activity, Linux SSH
+authentication, automated Active Response, and file integrity
+verification.
+
+This investigation reinforced the importance of validating
+security alerts, correlating supporting evidence, assessing
+potential security impact, and verifying the effectiveness
+of response actions.
+
+Completing this project strengthened my technical,
+analytical, troubleshooting, and documentation skills
+while providing practical experience relevant to the
+responsibilities of a SOC analyst.
+
+**Final Project Status:** Completed
+
+**Completed Phases:** 9 of 9
 
 ## Disclaimer
 
