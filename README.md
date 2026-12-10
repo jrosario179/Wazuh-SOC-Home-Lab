@@ -50,9 +50,10 @@ a controlled and authorized virtual lab environment.
 - Simulate suspicious activity in a controlled environment.
 - Investigate Windows account and administrative group changes.
 - Investigate successful and failed SSH authentication.
-- Correlate security events across monitored endpoints.
+- Correlate security events using timestamps, SIDs, Logon IDs, and IP addresses.
 - Create custom SOC security monitoring dashboards.
 - Configure and validate real-time File Integrity Monitoring (FIM).
+- Independently verify file integrity changes using SHA-256 hashes.
 - Investigate security alerts, rule IDs, and severity levels.
 - Map applicable security activity to MITRE ATT&CK techniques.
 - Develop, troubleshoot, and validate custom detection rules.
@@ -61,16 +62,21 @@ a controlled and authorized virtual lab environment.
 - Implement automated threat containment through source IP blocking.
 - Investigate Linux firewall modifications using iptables.
 - Perform manual firewall rule rollback and recovery procedures.
+- Configure and validate automatic Active Response reversal.
+- Verify network connectivity following containment and recovery.
 - Troubleshoot SIEM configuration and service failures.
-- Evaluate detection and automated response effectiveness.
-- Document security incidents and response procedures.
+- Conduct an end-to-end security incident investigation.
+- Reconstruct a consolidated security incident timeline.
+- Evaluate incident severity, potential impact, and evidence limitations.
+- Document containment, remediation, and recovery procedures.
+- Develop security recommendations and preventive measures.
+- Produce a formal incident investigation and response report.
 
 ## Technologies Used
 
 ### Virtualization and Operating Systems
 - VMware Workstation
-- Ubuntu Server
-- Ubuntu 24.04
+- Ubuntu Server 24.04
 - Windows 10 Pro
 
 ### SIEM and Security Monitoring
@@ -90,8 +96,10 @@ a controlled and authorized virtual lab environment.
 - Linux journald
 - SSH authentication logs
 - Pluggable Authentication Modules (PAM)
+- Wazuh Active Response logs
 - Dashboard Query Language (DQL)
 - MITRE ATT&CK Framework
+- SHA-256 cryptographic hashing
 
 ### Administration and Configuration
 - PowerShell
@@ -102,10 +110,63 @@ a controlled and authorized virtual lab environment.
 - iptables
 - systemd
 - PCRE2 Regular Expressions
+- Get-FileHash
+- Test-NetConnection
 
 ### Documentation and Version Control
-
 - GitHub
+- Markdown
+- Google Docs
+
+## Lab Architecture
+
+The lab consists of three virtual machines hosted on VMware
+Workstation within a controlled virtual network.
+
+| Component | Operating System | IP Address | Role |
+|---|---|---|---|
+| Wazuh Server | Ubuntu Server 24.04 | 192.168.62.128 | Centralized SIEM |
+| Windows Endpoint | Windows 10 Pro | 192.168.62.130 | Monitored endpoint |
+| Linux Endpoint | Ubuntu Server 24.04 | 192.168.62.129 | Monitored endpoint |
+
+### Architecture Diagram
+
+```mermaid
+flowchart TD
+    W["Windows 10 Pro<br/>Agent 001<br/>192.168.62.130"]
+    L["Ubuntu Server 24.04<br/>Agent 002<br/>192.168.62.129"]
+
+    W -->|Security Telemetry| M
+    L -->|Security Telemetry| M
+    W -->|SSH Testing| L
+
+    subgraph S["Wazuh Server - 192.168.62.128"]
+        M["Wazuh Manager"]
+        M -->|Filebeat| I["Wazuh Indexer"]
+        I --> D["Wazuh Dashboard"]
+    end
+
+    M -.->|Active Response Instruction| L
+```
+
+### Architecture Overview
+
+- Windows and Linux endpoints forward security telemetry
+  to the centralized Wazuh manager.
+- Sysmon provides enhanced endpoint visibility.
+- Wazuh processes security events and generates alerts.
+- The Wazuh indexer stores searchable security data.
+- The Wazuh dashboard provides centralized monitoring
+  and investigation capabilities.
+- File Integrity Monitoring detects changes to monitored
+  files and directories.
+- Active Response enables automated containment on
+  monitored endpoints.
+
+All security simulations are conducted within the
+controlled virtual lab environment.
+
+---  
 
 ## Phase 1: Wazuh Infrastructure Deployment
 
