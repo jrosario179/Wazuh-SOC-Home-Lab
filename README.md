@@ -1,9 +1,15 @@
 # Wazuh-SOC-Home-Lab
 
 Hands-on, cross-platform SOC home lab demonstrating SIEM
-deployment, security monitoring, threat detection, log
-analysis, event correlation, security alert investigation,
-and custom detection rule development using Wazuh.
+deployment, endpoint security monitoring, threat detection,
+log analysis, security event correlation, custom detection
+rule development, automated threat containment, incident
+investigation, recovery verification, and formal incident
+response reporting using Wazuh.
+
+**Project Status:** Completed — 9 of 9 phases
+
+**Featured Deliverable:** [INC-001 — Incident Investigation and Response Report (PDF)](reports/INC-001-Incident-Investigation-and-Response-Report.pdf)
 
 ## Project Overview
 
@@ -14,13 +20,27 @@ Windows and Linux endpoints in a controlled virtual environment.
 The lab focuses on collecting and analyzing security telemetry,
 simulating suspicious activity, investigating security events,
 correlating related activity, and validating security detection
-capabilities.
+and incident response capabilities.
 
-Key implementations include Windows account activity monitoring,
-administrative privilege investigation, Linux SSH authentication
-analysis, custom SOC dashboards, cross-platform real-time
-File Integrity Monitoring (FIM), and custom Wazuh detection
-rule development and validation.
+Key implementations include:
+
+- Centralized SIEM deployment and endpoint monitoring.
+- Windows account activity and administrative privilege investigation.
+- Linux SSH authentication and session analysis.
+- Custom SOC security monitoring dashboards.
+- Cross-platform File Integrity Monitoring (FIM).
+- Custom Wazuh detection rule development and validation.
+- Automated threat containment using Wazuh Active Response.
+- Manual and automatic firewall recovery verification.
+- End-to-end security incident investigation and response reporting.
+
+The project concludes with a comprehensive incident investigation
+(INC-001), documenting security event analysis, detection,
+containment, remediation, recovery, evidence limitations,
+MITRE ATT&CK mappings, and security recommendations.
+
+All security activities were intentionally performed within
+a controlled and authorized virtual lab environment.
 
 ## Project Objectives
 
